@@ -93,6 +93,7 @@ packages = [
 packages = [
     "steam",
     "proton-cachyos-slr",
+    "gale",
 ]
 
 [modules.dev]
@@ -101,7 +102,6 @@ packages = [
     "lazygit",
     "git",
     "openssh",
-    "winboat",
 ]
 
 [modules.cli]
