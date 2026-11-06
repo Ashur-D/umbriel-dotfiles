@@ -18,3 +18,8 @@
 **/*.bak
 **/*.swp
 
+
+# AI agent directories
+.agents/**
+.gemini/**
+

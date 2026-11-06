@@ -14,3 +14,7 @@
 # OS / tool specific
 .DS_Store
 Thumbs.db
+
+# AI tool state / agent directories
+.agents/
+.gemini/
