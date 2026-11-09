@@ -80,15 +80,6 @@
   },
 
   // --- AI & Agent ---
-  "agent": {
-    "threads_sidebar": {
-      "position": "right"
-    },
-    "dock": "right",
-    "enable_feedback": false,
-    "favorite_models": [],
-    "model_parameters": []
-  },
   "disable_ai": true,
 
   // --- Tools & Version Control ---
