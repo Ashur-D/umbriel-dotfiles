@@ -1,0 +1,77 @@
+#!/bin/bash
+# Installs yay-bin (if missing) and every package from the selected modules.
+# Re-runs only when the package list, multilib requirements, or Nvidia settings change.
+set -euo pipefail
+
+warn() { echo ":: WARNING: $*" >&2; }
+
+# --- Logging ----------------------------------------------------------------
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/umbriel"
+mkdir -p "$LOG_DIR"
+LOG_FILE="$LOG_DIR/install.log"
+exec > >(tee -a "$LOG_FILE") 2>&1
+echo ":: Starting package installation. Log: $LOG_FILE"
+
+# --- 0. Preflight: [multilib] is required by some modules -------------------
+{{- $multilib := list }}
+{{- range (concat (list "core") .enabled | uniq) }}
+{{-   if hasKey $.modules . }}
+{{-     $m := index $.modules . }}
+{{-     if hasKey $m "requires_multilib" }}
+{{-       $multilib = concat $multilib (list .) }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+{{- if $multilib }}
+if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+    warn "The [multilib] repo is required by: {{ join ", " $multilib }}."
+    warn "Enable [multilib] in /etc/pacman.conf, run 'sudo pacman -Sy', then 'chezmoi apply' again."
+    exit 1
+fi
+{{- end }}
+
+# --- 1. Bootstrap yay-bin from AUR if missing ------------------------------
+if ! command -v yay >/dev/null 2>&1; then
+    echo ":: Installing yay-bin from AUR..."
+    sudo pacman -S --needed --noconfirm git base-devel
+    tmp=$(mktemp -d)
+    git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+    (cd "$tmp/yay-bin" && makepkg -s --noconfirm && sudo pacman -U --noconfirm yay-bin-[0-9]*.pkg.tar.zst)
+    rm -rf "$tmp"
+fi
+
+# --- 2. Package list -------------------------------------------------------
+PKGS=(
+{{- range (concat (list "core") .enabled | uniq) }}
+{{-   if hasKey $.modules . }}
+{{-     $m := index $.modules . }}
+    # {{ . }}
+{{-     if hasKey $m "packages" }}
+{{-       range $m.packages }}
+    {{ . | quote }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+{{- if .hasNvidia }}
+    # nvidia
+{{-   range .nvidia.packages }}
+    {{ . | quote }}
+{{-   end }}
+{{- end }}
+)
+{{ if .hasNvidia }}
+# Headers for every installed kernel (linux, linux-lts, linux-zen, ...).
+for f in /usr/lib/modules/*/pkgbase; do
+    if [ -f "$f" ]; then PKGS+=("$(<"$f")-headers"); fi
+done
+# 32-bit driver only if [multilib] is enabled.
+if grep -q '^\[multilib\]' /etc/pacman.conf; then
+    PKGS+=({{ range .nvidia.multilib_packages }}{{ . | quote }} {{ end }})
+fi
+{{ end }}
+echo ":: Installing packages..."
+yay -S --needed --noconfirm --mflags="--nocheck" "${PKGS[@]}"
+
+# --- 3. User directories ----------------------------------------------------
+xdg-user-dirs-update

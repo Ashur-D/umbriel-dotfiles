@@ -16,8 +16,9 @@ chezmoi init --apply Ashur-D/umbriel-dotfiles
 ## Day to day
 
 ```sh
-chezmoi diff     # what would change
-chezmoi apply    # apply it
+chezmoi diff        # what would change
+chezmoi apply       # apply it
+./scripts/check.sh  # render templates and validate configs locally
 ```
 
 ## Modules
@@ -28,8 +29,11 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 |---|---|
 | `packages` | packages installed via yay-bin |
 | `services` | systemd services enabled via systemctl (optional) |
+| `requires_multilib` | abort before installing anything if `[multilib]` is off (optional) |
 
 `core` is always on. The rest are chosen at `init` (`desktop`, `gaming`, `dev`, `cli`, `system`, `media`, `rice`). Change the selection by running `chezmoi init` again.
+
+Modules only control packages and services. App configs under `home/dot_config/` are deployed whichever modules you pick, and deselecting a module does not uninstall its packages or disable its services.
 
 <details>
 <summary><strong>📦 View optional package list</strong></summary>
@@ -50,6 +54,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 |---|---|
 | `steam` | Valve Steam digital game launcher |
 | `proton-cachyos-slr` | Performance-optimized Proton compatibility layer |
+| `gale` | Modern mod manager for Thunderstore |
 
 ### 💻 Development & Code (`dev`)
 
@@ -59,9 +64,6 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 | `lazygit` | Simple and fast terminal UI for Git |
 | `git` | Fast, scalable distributed version control system |
 | `openssh` | Secure shell remote access & cryptographic tools |
-| `winboat` | Run Windows apps on Linux with seamless integration |
-| `t3code-nightly-bin` | Desktop control surface for local coding agents |
-| `gnome-boxes` | Simple GNOME application to access virtual systems |
 
 ### 🔍 Modern CLI & Navigation (`cli`)
 
@@ -122,11 +124,13 @@ If you previously ran chezmoi on an older version of this repo, run `chezmoi ini
 | `home/.chezmoi.toml.tmpl` | `init` questions and Nvidia detection |
 | `home/.chezmoiignore` | Ignored runtime/generated files and local notes |
 | `home/.chezmoiexternal.toml` | External repos pulled in by chezmoi (wallpapers) |
-| `home/.chezmoiscripts/` | `run_onchange_before_install.sh.tmpl` (yay-bin, packages, services, launcher), `run_onchange_after_yazi-plugins.sh.tmpl` |
+| `home/.chezmoiscripts/` | `run_onchange_before_10-packages.sh.tmpl` (yay-bin, packages), `run_onchange_after_10-launcher.sh.tmpl` (hidden apps), `run_onchange_after_20-yazi-plugins.sh.tmpl`, `run_after_90-services.sh.tmpl` |
 | `home/dot_config/…` | App configs |
+| `scripts/check.sh` | Local render/syntax/config checks |
 
 ## Notes
 
-* **Networking:** Managed via NetworkManager (Ethernet + Wi-Fi). If `iwd` or `systemd-networkd` is already running on the machine, the install script skips NetworkManager and prints instructions to prevent dropping your connection.
+* **Networking:** Managed via NetworkManager (Ethernet + Wi-Fi). If `iwd` or `systemd-networkd` is already running on the machine, the services script skips NetworkManager and prints instructions to prevent dropping your connection.
+* **Multilib:** The `gaming` module needs the `[multilib]` repo (Steam and 32-bit libraries). The package script stops with instructions before installing anything if it is missing.
 * **Wallpapers:** `home/.chezmoiexternal.toml` downloads [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` (weekly refresh). Noctalia reads from that folder. Other files you put there are left alone.
 * **Noctalia config:** `~/.config/noctalia/config.toml` is the only source of truth. The settings window saves changes to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Copy anything you want to keep into `config.toml`, then delete `settings.toml`.

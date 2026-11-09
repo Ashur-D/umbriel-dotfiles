@@ -1,0 +1,63 @@
+#!/bin/bash
+# Enables the systemd services declared by the selected modules.
+# Runs on every apply, but exits immediately when everything is already enabled,
+# so a service that failed last time is retried on the next apply.
+set -uo pipefail
+
+warn() { echo ":: WARNING: $*" >&2; }
+
+{{- $services := list }}
+{{- range (concat (list "core") .enabled | uniq) }}
+{{-   if hasKey $.modules . }}
+{{-     $m := index $.modules . }}
+{{-     if hasKey $m "services" }}
+{{-       range $m.services }}
+{{-         $services = concat $services (list .) }}
+{{-       end }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+services=(
+{{- range ($services | uniq) }}
+    {{ . | quote }}
+{{- end }}
+)
+
+# NetworkManager conflicts with iwd / systemd-networkd. Never switch a running
+# network stack automatically: it could cut the connection mid-run.
+conflict=
+for svc in iwd.service systemd-networkd.service; do
+    if systemctl is-enabled "$svc" >/dev/null 2>&1; then conflict=$svc; fi
+done
+
+pending=()
+for svc in "${services[@]}"; do
+    if [ "$svc" = NetworkManager.service ] && [ -n "$conflict" ]; then
+        continue
+    fi
+    if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
+        pending+=("$svc")
+    fi
+done
+
+if [ ${#pending[@]} -eq 0 ]; then
+    exit 0
+fi
+
+if [ -n "$conflict" ]; then
+    warn "$conflict is enabled and conflicts with NetworkManager; skipping NetworkManager."
+    warn "To switch: sudo systemctl disable --now iwd systemd-networkd && sudo systemctl enable --now NetworkManager"
+fi
+
+failed=()
+for svc in "${pending[@]}"; do
+    if ! sudo systemctl enable --now "$svc"; then
+        warn "failed to enable $svc"
+        failed+=("$svc")
+    fi
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+    warn "Could not enable: ${failed[*]} (will retry on the next 'chezmoi apply')"
+    exit 1
+fi
