@@ -27,12 +27,18 @@ services=(
 # network stack automatically: it could cut the connection mid-run.
 conflict=
 for svc in iwd.service systemd-networkd.service; do
-    if systemctl is-enabled "$svc" >/dev/null 2>&1; then conflict=$svc; fi
+    if systemctl is-enabled --quiet "$svc" 2>/dev/null || systemctl is-active --quiet "$svc" 2>/dev/null; then
+        conflict=$svc
+    fi
 done
 
 pending=()
+nm_skipped=0
 for svc in "${services[@]}"; do
     if [ "$svc" = NetworkManager.service ] && [ -n "$conflict" ]; then
+        if ! systemctl is-enabled --quiet "$svc" 2>/dev/null; then
+            nm_skipped=1
+        fi
         continue
     fi
     if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
@@ -40,13 +46,13 @@ for svc in "${services[@]}"; do
     fi
 done
 
-if [ ${#pending[@]} -eq 0 ]; then
-    exit 0
+if [ "$nm_skipped" -eq 1 ]; then
+    warn "$conflict is enabled/active and conflicts with NetworkManager; skipping NetworkManager."
+    warn "To switch: sudo systemctl disable --now iwd systemd-networkd && sudo systemctl enable --now NetworkManager"
 fi
 
-if [ -n "$conflict" ]; then
-    warn "$conflict is enabled and conflicts with NetworkManager; skipping NetworkManager."
-    warn "To switch: sudo systemctl disable --now iwd systemd-networkd && sudo systemctl enable --now NetworkManager"
+if [ ${#pending[@]} -eq 0 ]; then
+    exit 0
 fi
 
 failed=()

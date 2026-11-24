@@ -1,3 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+# Preserve Noctalia's live palette block if present in ~/.config/starship.toml;
+# otherwise fall back to the default palette below.
+palette="$(awk '
+/^# >>> NOCTALIA STARSHIP PALETTE >>>$/ { capture = 1 }
+capture { print }
+/^# <<< NOCTALIA STARSHIP PALETTE <<<$/ { capture = 0 }
+')"
+
+cat <<'EOF'
 palette = "noctalia"
 # add_newline = false
 
@@ -55,6 +67,12 @@ disabled = false
 success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
 vimcmd_symbol = "[❮](bold magenta)"
+EOF
+
+if [ -n "$palette" ] && printf '%s\n' "$palette" | grep -qxF '# <<< NOCTALIA STARSHIP PALETTE <<<'; then
+    printf '\n%s\n' "$palette"
+else
+    cat <<'EOF'
 
 # >>> NOCTALIA STARSHIP PALETTE >>>
 # Noctalia Starship Palette
@@ -99,3 +117,5 @@ base      = "#1a1e23"
 mantle    = "#1a1e23"
 crust     = "#1a1e23"
 # <<< NOCTALIA STARSHIP PALETTE <<<
+EOF
+fi

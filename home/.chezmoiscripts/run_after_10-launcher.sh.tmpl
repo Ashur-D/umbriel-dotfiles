@@ -1,0 +1,37 @@
+#!/bin/bash
+# Hides utility apps from the application launcher and removes stale overrides
+# previously created by this script.
+set -euo pipefail
+
+MARKER="# Managed by umbriel-dotfiles"
+APP_DIR="$HOME/.local/share/applications"
+mkdir -p "$APP_DIR"
+
+declare -A want=()
+for app in {{ range .launcher.hidden_apps }}{{ . | quote }} {{ end }}; do
+    if [ -f "/usr/share/applications/$app.desktop" ]; then
+        want["$app"]=1
+    fi
+done
+
+# Remove stale overrides previously created by this script
+shopt -s nullglob
+for file in "$APP_DIR"/*.desktop; do
+    if grep -qxF "$MARKER" "$file" 2>/dev/null; then
+        name="$(basename "$file" .desktop)"
+        if [ -z "${want[$name]+x}" ]; then
+            rm -f -- "$file"
+        fi
+    fi
+done
+
+# Create or refresh overrides for installed hidden apps
+if [ ${#want[@]} -gt 0 ]; then
+    for app in "${!want[@]}"; do
+        target="$APP_DIR/$app.desktop"
+        desired="$(printf '%s\n[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$MARKER" "$app")"
+        if [ ! -f "$target" ] || [ "$(cat "$target")" != "$desired" ]; then
+            printf '%s\n' "$desired" > "$target"
+        fi
+    done
+fi

@@ -18,7 +18,6 @@ chezmoi init --apply Ashur-D/umbriel-dotfiles
 ```sh
 chezmoi diff        # what would change
 chezmoi apply       # apply it
-./scripts/check.sh  # render templates and validate configs locally
 ```
 
 ## Modules
@@ -49,9 +48,8 @@ If you previously ran chezmoi on an older version of this repo, run `chezmoi ini
 | `home/.chezmoi.toml.tmpl` | `init` questions and Nvidia detection |
 | `home/.chezmoiignore` | Ignored runtime/generated files and local notes |
 | `home/.chezmoiexternal.toml` | External repos pulled in by chezmoi (wallpapers) |
-| `home/.chezmoiscripts/` | `run_onchange_before_10-packages.sh.tmpl` (yay-bin, packages), `run_onchange_after_10-launcher.sh.tmpl` (hidden apps), `run_onchange_after_20-yazi-plugins.sh.tmpl`, `run_after_90-services.sh.tmpl` |
-| `home/dot_config/…` | App configs |
-| `scripts/check.sh` | Local render/syntax/config checks |
+| `home/.chezmoiscripts/` | `run_onchange_before_10-packages.sh.tmpl` (yay-bin, packages), `run_after_10-launcher.sh.tmpl` (hidden apps), `run_onchange_after_20-yazi-plugins.sh.tmpl`, `run_after_90-services.sh.tmpl` |
+| `home/dot_config/…` | App configs (`modify_` scripts for Starship and Fastfetch preserve Noctalia's live palette) |
 
 ## Notes
 

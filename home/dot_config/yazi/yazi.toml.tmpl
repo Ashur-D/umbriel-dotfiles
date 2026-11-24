@@ -10,8 +10,7 @@ group = "git"
 url   = "*/"
 run   = "git"
 group = "git"
-
-[plugin]
+{{- if has "media" .enabled }}
 
 [opener]
 image = [
@@ -33,3 +32,4 @@ prepend_rules = [
     { mime = "video/*", use = "video" },
     { mime = "audio/*", use = "audio" },
 ]
+{{- end }}
