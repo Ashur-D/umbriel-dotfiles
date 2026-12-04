@@ -1,6 +1,5 @@
 [workspaces]
 back_and_forth = true
-empty_above = false
 
 # ----------------------------------------------------------------------------
 # Outputs
@@ -40,13 +39,7 @@ preserve_split = true
 [layout.scrolling]
 default_extent_fraction = 0.5
 
-[layout.master]
-position = "left"
-default_width_fraction = 0.55
-new_on_top = true
-
 [overview]
-zoom = 0.5
 background_blur = false
 shortcuts = false
 

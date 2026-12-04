@@ -18,18 +18,25 @@ order = [ "main" ]
 
         [[bar.main.capsule_group]]
         accordion = true
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
         fill = "surface_container"
         foreground = "secondary"
         id = "g1"
-        members = [ "media", "tray" ]
+        members = [ "media", "widget", "indicator", "current", "tray" ]
         opacity = 0.6
         padding = 18.0
 
         [[bar.main.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        border_width = 1.0
+        enabled = true
         fill = "surface_container"
         foreground = "secondary"
         id = "g2"
-        members = [ "clock", "recorder" ]
+        members = [ "cat", "clock", "recorder" ]
         opacity = 0.6
         padding = 18.0
 
@@ -38,7 +45,6 @@ show_shortcut_labels = false
 
 [lockscreen_widgets]
 enabled = true
-schema_version = 2
 widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000002" ]
 
     [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
@@ -49,6 +55,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
     output = "DP-1"
     placement_height = 1080.0
     placement_width = 1920.0
+    rotation = 0.0
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
@@ -63,6 +70,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
         show_keyboard_layout = false
         show_login_button = false
         show_media = false
+        show_media_controls = true
         show_password_reveal = false
         show_session_buttons = false
         show_unlock_hint = false
@@ -76,6 +84,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
     output = "DP-1"
     placement_height = 1080.0
     placement_width = 1920.0
+    rotation = 0.0
     type = "clock"
 
         [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
@@ -94,6 +103,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
     output = "DP-1"
     placement_height = 1080.0
     placement_width = 1920.0
+    rotation = 0.0
     type = "clock"
 
         [lockscreen_widgets.widget.lockscreen-widget-0000000000000002.settings]
@@ -117,12 +127,19 @@ notify_on_change = false
 [plugin_settings."cleboost/zed-provider"]
 new_window = true
 
+[plugin_settings."dotnetrob/cat"]
+panel_placement = "floating"
+
 [plugin_settings."noctalia/screen_recorder"]
 color_range = "full"
 hide_inactive = true
+video_source = "focused"
+
+[plugin_settings."tordex/processes"]
+panel_placement = "floating"
 
 [plugins]
-enabled = [ "noctalia/screen_recorder", "cleboost/zed-provider", "ashur-d/nvim-projects", "ashur-d/wallpaper-widget" ]
+enabled = [ "noctalia/screen_recorder", "cleboost/zed-provider", "ashur-d/nvim-projects", "ashur-d/wallpaper-widget", "dotnetrob/cat", "tordex/processes", "thaer99ob/default-apps", "shadowshard4080/storage-manager" ]
 
 [shell]
 font_family = "Maple Mono"
@@ -155,17 +172,27 @@ source = "wallpaper"
 wallpaper_scheme = "soft"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "kitty", "umbriel" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "kitty", "luciole", "umbriel" ]
     community_ids = [ "pi-agent", "spotifast", "zed", "fastfetch", "yazi", "starship" ]
 
 [wallpaper]
 directory = "~/Pictures/wallpapers"
 
     [wallpaper.default]
-    path = "~/Pictures/wallpapers/Mystical Forest Waterfall at Night.jpeg"
+    path = "~/Pictures/wallpapers/Valheim - Black Forest Coast.png"
+
+[widget.cat]
+type = "dotnetrob/cat:cat"
 
 [widget.clock]
 format = "{:L%A %I:%M}"
+
+[widget.current]
+type = "thaer99ob/default-apps:current"
+
+[widget.indicator]
+show_free = false
+type = "shadowshard4080/storage-manager:indicator"
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
@@ -173,6 +200,9 @@ type = "noctalia/screen_recorder:recorder"
 [widget.tray]
 detached_panel = true
 drawer = true
+
+[widget.widget]
+type = "tordex/processes:widget"
 
 [widget.workspaces]
 show_labels = false

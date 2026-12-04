@@ -7,6 +7,7 @@
 .config/btop/themes/**
 .config/gtk-3.0/noctalia.css
 .config/gtk-4.0/noctalia.css
+.config/luciole/colors.toml
 .config/yazi/flavors/**
 .config/nvim/lua/matugen*
 

@@ -35,6 +35,7 @@ packages = [
     "starship",
     "fastfetch",
     "yazi",
+    'luciole',
     "neovim",
     "chezmoi",
     "xdg-user-dirs",
@@ -87,7 +88,7 @@ multilib_packages = [
 # ----------------------------------------------------------------------------
 [modules.desktop]
 packages = [
-    "helium-browser-bin",
+    "zen-browser-bin",
     "discord",
     "obsidian",
     "localsend",
@@ -108,6 +109,7 @@ packages = [
     "lazygit",
     "git",
     "openssh",
+    "t3code-nightly-bin",
 ]
 
 [modules.cli]
@@ -125,7 +127,6 @@ packages = [
     "systemctl-tui",
     "systemd-manager-tui",
     "netsonar-bin",
-    "gdu",
     "efibootmgr",
     "lact-git",
 ]

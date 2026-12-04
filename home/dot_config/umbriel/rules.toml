@@ -14,6 +14,7 @@
 match.app_id = [
     '^kitty$',
     '^dev\.zed\.Zed$',
+    'luciole',
 ]
 blur = true
 blur_optimized = true
@@ -25,8 +26,9 @@ blur_optimized = true
 [[window_rule]]
 match.app_id = [
     '^discord$',
+    '^com\.t3tools\.T3Code$',
 ]
-opacity = 0.92
+opacity = 0.85
 blur = true
 blur_optimized = true
 
@@ -36,7 +38,6 @@ blur_optimized = true
 
 [[window_rule]]
 match.app_id = [
-    '^com\.t3tools\.T3Code$',
     '^zen$',
 ]
 opacity = 0.90
@@ -88,4 +89,21 @@ blur_popups = true
 match.app_id = "^dev\\.noctalia\\.Noctalia$"
 default_floating = true
 default_floating_size_px = { width = 1280, height = 920 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+# ----------------------------------------------------------------------------
+# Floating utilities
+# ----------------------------------------------------------------------------
+# Luciole: float at ~70% of the usable area, centered
+[[window_rule]]
+match.app_id = "luciole"
+default_floating = true
+default_floating_size = { width = 0.70, height = 0.75 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+# Yazi (kitty --class yazi): slightly bigger, still bounded
+[[window_rule]]
+match.app_id = "^yazi$"
+default_floating = true
+default_floating_size = { width = 0.75, height = 0.80 }
 default_position = { x = 0, y = 0, anchor = "center" }
