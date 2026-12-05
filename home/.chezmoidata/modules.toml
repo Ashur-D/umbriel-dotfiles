@@ -34,7 +34,6 @@ packages = [
     # Terminal, Shell & Tools
     "kitty",
     "starship",
-    "yazi",
     'luciole',
     "neovim",
     "chezmoi",
@@ -109,6 +108,7 @@ packages = [
 
 [modules.cli]
 packages = [
+    "yazi",
     "eza",
     "zoxide",
     "fzf",

@@ -62,7 +62,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 <summary>Core (always installed)</summary>
 
 * **Compositor & Shell:** `umbriel-git`, `noctalia`
-* **Terminal, Shell & Tools:** `kitty`, `starship`, `yazi`, `luciole`, `neovim`, `chezmoi`, `xdg-user-dirs`
+* **Terminal, Shell & Tools:** `kitty`, `starship`, `luciole`, `neovim`, `chezmoi`, `xdg-user-dirs`
 * **Audio & Power:** `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon`
 * **Networking:** `networkmanager`
 * **Capture, Fonts & GTK:** `wl-clipboard`, `gpu-screen-recorder`, `bibata-cursor-theme-bin`, `maplemono-ttf`, `noto-fonts`, `noto-fonts-emoji`, `adw-gtk-theme`
@@ -85,7 +85,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **`desktop`:** `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`
 * **`gaming`** *(requires `[multilib]`)*: `steam`, `gale`, `epic-games-launcher-bin`
 * **`dev`:** `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin`
-* **`cli`:** `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
+* **`cli`:** `yazi`, `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
 * **`system`:** `btop`, `systemctl-tui`, `systemd-manager-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
 * **`media`:** `mpv`, `imv`, `stremio`
 * **`rice`:** `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema`

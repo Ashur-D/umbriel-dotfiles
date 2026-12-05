@@ -2,6 +2,9 @@
 {{- if not (has "dev" .enabled) }}
 .config/zed/**
 {{- end }}
+{{- if not (has "cli" .enabled) }}
+.config/yazi/**
+{{- end }}
 {{- if not (has "rice" .enabled) }}
 .config/fastfetch/**
 {{- end }}
