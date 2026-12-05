@@ -87,6 +87,8 @@ packages = [
     "obsidian",
     "localsend",
     "spotifast-bin",
+    "mpv",
+    "imv",
 ]
 
 [modules.gaming]
@@ -124,9 +126,6 @@ packages = [
     "efibootmgr",
     "lact-git",
 ]
-
-[modules.media]
-packages = ["mpv", "imv", "stremio"]
 
 [modules.rice]
 packages = [

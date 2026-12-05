@@ -32,7 +32,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 | `services` | systemd services enabled via `systemctl` (optional) |
 | `requires_multilib` | abort before installing if `[multilib]` is off (optional) |
 
-`core` is always on. Optional modules (`desktop`, `gaming`, `dev`, `cli`, `system`, `media`, `rice`) are chosen at `chezmoi init`. Modules control packages, services, and optional app configs (e.g. Zed is skipped when `dev` is off). Deselecting a module does not uninstall its packages or disable its services.
+`core` is always on. Optional modules (`desktop`, `gaming`, `dev`, `cli`, `system`, `rice`) are chosen at `chezmoi init`. Modules control packages, services, and optional app configs (e.g. Zed is skipped when `dev` is off). Deselecting a module does not uninstall its packages or disable its services.
 
 **Add a module:** add a `[modules.<name>]` block in `modules.toml`. **Remove one:** delete its block. No script needs editing.
 
@@ -82,12 +82,11 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 <details>
 <summary>Optional modules</summary>
 
-* **`desktop`:** `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`
+* **`desktop`:** `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`, `mpv`, `imv`
 * **`gaming`** *(requires `[multilib]`)*: `steam`, `gale`, `epic-games-launcher-bin`
 * **`dev`:** `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin`
 * **`cli`:** `yazi`, `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
-* **`system`:** `btop`, `systemctl-tui`, `systemd-manager-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
-* **`media`:** `mpv`, `imv`, `stremio`
+* **`system`:** `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
 * **`rice`:** `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema`
 
 </details>
