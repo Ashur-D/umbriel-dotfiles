@@ -14,6 +14,7 @@
 "Mod+V"            = "spawn noctalia msg panel-toggle clipboard"
 "Mod+Escape"       = "spawn noctalia msg panel-toggle control-center"
 "Mod+Shift+Escape" = "spawn noctalia msg panel-toggle session"
+"Mod+L"            = "spawn noctalia msg session lock"
 "Mod+Ctrl+W"       = "spawn noctalia msg wallpaper-random"
 "Mod+Shift+W"      = "spawn noctalia msg panel-toggle ashur-d/wallpaper-widget:hub"
 "Mod+Shift+N"      = "spawn noctalia msg nightlight-toggle"

@@ -63,7 +63,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 
 * **Compositor & Shell:** `umbriel-git`, `noctalia`, `xwayland-satellite`
 * **Terminal, Shell & Tools:** `kitty`, `starship`, `fastfetch`, `yazi`, `luciole`, `neovim`, `chezmoi`, `xdg-user-dirs`
-* **Audio & Power:** `pipewire`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon`, `python-gobject`
+* **Audio & Power:** `pipewire`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon`, `python-gobject`
 * **Networking & Bluetooth:** `networkmanager`, `bluez`
 * **Capture, Fonts & GTK:** `wl-clipboard`, `gpu-screen-recorder`, `bibata-cursor-theme-bin`, `maplemono-ttf`, `noto-fonts`, `noto-fonts-emoji`, `adw-gtk-theme`
 * **Security & Keyring:** `oo7`, `libsecret`
