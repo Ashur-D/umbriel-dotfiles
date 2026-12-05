@@ -34,7 +34,6 @@ packages = [
     # Terminal, Shell & Tools
     "kitty",
     "starship",
-    "fastfetch",
     "yazi",
     'luciole',
     "neovim",
@@ -46,7 +45,6 @@ packages = [
     "pipewire-pulse",
     "wireplumber",
     "power-profiles-daemon",
-    "python-gobject", # needed for power-profiles
 
     # Networking
     "networkmanager", # Ethernet + Wi-Fi (pulls in wpa_supplicant) or use iwd
@@ -122,7 +120,6 @@ packages = [
 packages = [
     "btop",
     "systemctl-tui",
-    "systemd-manager-tui",
     "netsonar-bin",
     "efibootmgr",
     "lact-git",
@@ -133,6 +130,7 @@ packages = ["mpv", "imv", "stremio"]
 
 [modules.rice]
 packages = [
+    "fastfetch",
     "catnap-git",
     "weathr",
     "rustormy-bin",
