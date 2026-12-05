@@ -73,7 +73,7 @@ if grep -q '^\[multilib\]' /etc/pacman.conf; then
 fi
 {{ end }}
 echo ":: Installing packages..."
-yay -S --needed --noconfirm --mflags="--nocheck" "${PKGS[@]}"
+yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
 
 # --- 3. User directories ----------------------------------------------------
 xdg-user-dirs-update

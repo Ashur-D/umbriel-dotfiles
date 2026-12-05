@@ -4,31 +4,23 @@ back_and_forth = true
 # ----------------------------------------------------------------------------
 # Outputs
 # ----------------------------------------------------------------------------
-# Primary desktop monitor (180Hz)
-[output.DP-1]
-mode = "1920x1080@180"
+# Primary monitor (auto-detected at `chezmoi init`)
+[output.{{ .primaryOutput | quote }}]
+{{- if .primaryMode }}
+mode = {{ .primaryMode | quote }}
+{{- end }}
 position = [0, 0]
 scale = 1
 min_workspaces = 3
 workspace_axis = "horizontal"
+{{- range (without (list "DP-1" "Virtual-1" "eDP-1" "HDMI-A-1") .primaryOutput) }}
 
-# Virtual Machines (QEMU/KVM, GNOME Boxes)
-[output.Virtual-1]
+[output.{{ . | quote }}]
 scale = 1
 min_workspaces = 3
 workspace_axis = "horizontal"
+{{- end }}
 
-# Laptops
-[output.eDP-1]
-scale = 1
-min_workspaces = 3
-workspace_axis = "horizontal"
-
-# HDMI displays
-[output.HDMI-A-1]
-scale = 1
-min_workspaces = 3
-workspace_axis = "horizontal"
 [layout]
 mode = "dwindle"
 gap = 5

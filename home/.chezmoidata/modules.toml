@@ -5,8 +5,8 @@
 #   services           enabled by   .chezmoiscripts/run_after_90-services.sh.tmpl (optional)
 #   requires_multilib  abort before installing anything if [multilib] is off   (optional)
 #
-# Modules only control packages and services. App configs under dot_config/
-# are deployed regardless. Deselecting a module does not uninstall its
+# Modules control packages, services, and optional app configs (e.g. Zed is
+# skipped when `dev` is disabled). Deselecting a module does not uninstall its
 # packages or disable its services.
 #
 # `core` is always on. Everything else is chosen at `chezmoi init`
@@ -19,6 +19,8 @@
 enabled = ["core"]
 hasNvidia = false
 nvidiaOnly = false
+primaryOutput = "DP-1"
+primaryMode = ""
 
 # ----------------------------------------------------------------------------
 # Always on

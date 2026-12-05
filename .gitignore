@@ -18,3 +18,6 @@ Thumbs.db
 # AI tool state / agent directories
 .agents/
 .gemini/
+
+# Local reference checkouts
+/noctalia/

@@ -45,20 +45,20 @@ show_shortcut_labels = false
 
 [lockscreen_widgets]
 enabled = true
-widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000002" ]
+widget_order = [ {{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}, "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000002" ]
 
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
+    [lockscreen_widgets.widget.{{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}]
     box_height = 70.0
     box_width = 400.0
     cx = 960.0
     cy = 799.0
-    output = "DP-1"
+    output = {{ .primaryOutput | quote }}
     placement_height = 1080.0
     placement_width = 1920.0
     rotation = 0.0
     type = "login_box"
 
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+        [lockscreen_widgets.widget.{{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}.settings]
         background_color = "primary"
         background_opacity = 0.33
         background_radius = 32.0
@@ -81,7 +81,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
     box_width = 512.0
     cx = 960.0
     cy = 356.0
-    output = "DP-1"
+    output = {{ .primaryOutput | quote }}
     placement_height = 1080.0
     placement_width = 1920.0
     rotation = 0.0
@@ -100,7 +100,7 @@ widget_order = [ "lockscreen-login-box@DP-1", "lockscreen-widget-000000000000000
     box_width = 400.0
     cx = 960.0
     cy = 236.0
-    output = "DP-1"
+    output = {{ .primaryOutput | quote }}
     placement_height = 1080.0
     placement_width = 1920.0
     rotation = 0.0
@@ -173,7 +173,7 @@ wallpaper_scheme = "soft"
 
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "kitty", "luciole", "umbriel" ]
-    community_ids = [ "pi-agent", "spotifast", "zed", "fastfetch", "yazi", "starship" ]
+    community_ids = [ "zed", "fastfetch", "starship", "yazi" ]
 
 [wallpaper]
 directory = "~/Pictures/wallpapers"

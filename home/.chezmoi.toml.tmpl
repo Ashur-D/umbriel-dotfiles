@@ -5,11 +5,17 @@
 {{- $detectedNvidia := hasPrefix "1:" $gpu -}}
 {{- $detectedOnly := eq $gpu "1:0" -}}
 
-{{- $hasNvidia := promptBoolOnce . "hasNvidia" "Install NVIDIA drivers" $detectedNvidia -}}
+{{- /* Detect first connected display output from /sys/class/drm (works on TTY without Wayland). */ -}}
+{{- $detectedOutput := output "sh" "-c" "for s in /sys/class/drm/card*-*/status; do [ -r \"$s\" ] || continue; if [ \"$(cat \"$s\")\" = connected ]; then n=$(basename \"$(dirname \"$s\")\"); printf '%s' \"${n#card*-}\"; exit 0; fi; done; printf 'DP-1'" | trim -}}
+
+{{- $hasNvidia := promptBoolOnce . "hasNvidia" "Install NVIDIA open drivers (RTX 20-series / Turing+)" $detectedNvidia -}}
 {{- $nvidiaOnly := false -}}
 {{- if $hasNvidia -}}
 {{-   $nvidiaOnly = promptBoolOnce . "nvidiaOnly" "Enable NVIDIA-only session variables (disable on hybrid laptops)" $detectedOnly -}}
 {{- end -}}
+
+{{- $primaryOutput := promptStringOnce . "primaryOutput" "Primary monitor output (e.g. DP-1, eDP-1, HDMI-A-1, Virtual-1)" $detectedOutput -}}
+{{- $primaryMode := promptStringOnce . "primaryMode" "Primary monitor mode override (optional, e.g. 1920x1080@180; leave blank for auto)" "" -}}
 
 {{- /* Which modules to enable besides `core`. Auto-discovered from modules.toml. */ -}}
 {{- $known := without ((include ".chezmoidata/modules.toml" | fromToml).modules | keys | sortAlpha) "core" -}}
@@ -23,4 +29,6 @@ sourceDir = {{ dir .chezmoi.sourceDir | quote }}
 [data]
     hasNvidia = {{ $hasNvidia }}
     nvidiaOnly = {{ $nvidiaOnly }}
+    primaryOutput = {{ $primaryOutput | quote }}
+    primaryMode = {{ $primaryMode | quote }}
     enabled = {{ $enabled | toJson }}

@@ -14,14 +14,4 @@ return {
       },
     },
   },
-
-  -- Smear Cursor: Animated liquid cursor trail (matches Kitty's cursor trail)
-  {
-    "sphamba/smear-cursor.nvim",
-    event = "VeryLazy",
-    opts = {
-      stiffness = 0.8,
-      trailing_stiffness = 0.5,
-    },
-  },
 }

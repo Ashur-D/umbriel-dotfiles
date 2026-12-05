@@ -1,6 +1,12 @@
 # If not running interactively, don't do anything (leave this at the top of this file)
 [[ $- != *i* ]] && return
 
+###------------------- Shell Options & History -------------------###
+shopt -s histappend checkwinsize
+export HISTCONTROL="ignoreboth:erasedups"
+export HISTSIZE=10000
+export HISTFILESIZE=20000
+
 ###------------------- Editor used by CLI -----------------------###
 export EDITOR="nvim"
 export SUDO_EDITOR="nvim"
@@ -67,4 +73,7 @@ pi() {
 }
 alias piq='pi --no-session'
 
-export PATH="$HOME/.local/bin:$PATH"
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac

@@ -8,6 +8,7 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
   // --- Core Editor Settings ---
+  "cli_default_open_behavior": "existing_window",
   "markdown_preview": {
     "max_width": 1200.0
   },
@@ -21,13 +22,43 @@
   "icon_theme": "Catppuccin Macchiato",
   "theme": {
     "mode": "dark",
-    "light": "One Dark",
-    "dark": "Catppuccin Mocha (Blur) [Heavy]"
+    "light": "Noctalia Light Transparent",
+    "dark": "Noctalia Dark Transparent"
+  },
+
+  // --- Extensions ---
+  "auto_install_extensions": {
+    // Languages
+    "html": true,
+    "toml": true,
+    "java": true,
+    "sql": true,
+    "lua": true,
+    "ini": true,
+    "rainbow-csv": true,
+    "xml": true,
+    // Themes & icons
+    "catppuccin-icons": true,
+    "catppuccin-blur": false,
+    "one-dark-pro": false,
+    "nightfox": false,
+    "everforest": false,
+    "claude-code-inspired-dark": false,
+    "neon-comfy-soft-themes": false,
+    "vesper-blur": false,
+    // Language servers & tools
+    "basher": true,
+    "live-server": true,
+    "discord-presence": true,
+    "color-highlight": true,
+    // Snippets
+    "html-snippets": true,
+    "javascript-snippets": true,
+    "python-snippets": true
   },
 
   // --- fonts ---
   "buffer_font_family": "Maple Mono",
-  "agent_buffer_font_family": "Maple Mono",
   "ui_font_family": "Maple Mono",
 
   // --- UI Elements ---
@@ -42,7 +73,7 @@
     "show_nav_history_buttons": false
   },
   "title_bar": {
-    "show_branch_name": false,
+    "show_branch_name": true,
     "show_menus": false,
     "show_onboarding_banner": false,
     "show_project_items": false,
@@ -63,7 +94,7 @@
     "button": false
   },
   "git_panel": {
-    "button": false
+    "button": true
   },
   "outline_panel": {
     "button": false
@@ -80,7 +111,16 @@
   },
 
   // --- AI & Agent ---
-  "disable_ai": true,
+  // Keep disable_ai false so inline Edit Predictions (tab completion) stay on,
+  // while disabling the Agent panel/chat UI.
+  "disable_ai": false,
+  "agent": {
+    "enabled": false,
+    "button": false
+  },
+  "edit_predictions": {
+    "provider": "zed"
+  },
 
   // --- Tools & Version Control ---
   "debugger": {
