@@ -17,16 +17,8 @@ files = [
   "scratchpads.toml",
   "rules.toml",
   "workspaces.toml",
-  # --------------------------------------------------------------------------
-  # Animation Profiles (Uncomment the one you want to try!)
-  # --------------------------------------------------------------------------
-  "animations/original.toml",      # Your original configuration (Currently Active)
-  # "animations/spring.toml",      # Apple/macOS spring physics momentum
-  # "animations/bouncy.toml",      # Playful rubber-band elasticity
-  # "animations/gentle.toml",      # Luxurious, cinematic slow glide (500ms)
-  # "animations/expressive.toml",  # Material You / Android 14 motion
-  # "animations/glide.toml",       # Horizontal momentum slide,
-  ]
+  "animations.toml",
+]
 
 [include.optional]
 files = ["noctalia.toml"]

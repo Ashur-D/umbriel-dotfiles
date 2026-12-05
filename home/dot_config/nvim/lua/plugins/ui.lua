@@ -187,4 +187,18 @@ return {
       opts.options.theme = "base16"
     end,
   },
+  {
+    "NvChad/nvim-colorizer.lua",
+    event = "BufReadPre",
+    opts = {
+      filetypes = { "*" },
+      user_default_options = {
+        names = true,
+        RGB = true,
+        RRGGBB = true,
+        RRGGBBAA = true,
+        mode = "background",
+      },
+    },
+  },
 }
