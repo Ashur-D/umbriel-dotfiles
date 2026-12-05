@@ -28,7 +28,6 @@ primaryMode = ""
 [modules.core]
 packages = [
     # Compositor & Desktop Shell
-    "xwayland-satellite",
     "umbriel-git",
     "noctalia",
 
@@ -43,16 +42,14 @@ packages = [
     "xdg-user-dirs",
 
     # Audio & Power
-    "pipewire",
     "pipewire-alsa",
     "pipewire-pulse",
     "wireplumber",
     "power-profiles-daemon",
     "python-gobject", # needed for power-profiles
 
-    # Networking & Bluetooth
+    # Networking
     "networkmanager", # Ethernet + Wi-Fi (pulls in wpa_supplicant) or use iwd
-    "bluez",
 
     # Capture, Fonts & GTK
     "wl-clipboard",
@@ -63,13 +60,11 @@ packages = [
     "noto-fonts",
     "adw-gtk-theme",
 
-    # Security, Keyring & Memory
+    # Security & Keyring
     "oo7",
-    "libsecret",
 ]
 services = [
     "NetworkManager.service",
-    "bluetooth.service",
     "power-profiles-daemon.service",
 ]
 
@@ -78,7 +73,6 @@ services = [
 packages = [
     "nvidia-open-dkms",
     "nvidia-utils",
-    "egl-wayland",
     "libva-nvidia-driver",
 ]
 # Only installed when [multilib] is enabled in /etc/pacman.conf.
@@ -102,8 +96,8 @@ packages = [
 requires_multilib = true # steam lives in [multilib]
 packages = [
     "steam",
-    "proton-cachyos-slr",
     "gale",
+    "epic-games-launcher-bin",
 ]
 
 [modules.dev]

@@ -61,20 +61,20 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 <details>
 <summary>Core (always installed)</summary>
 
-* **Compositor & Shell:** `umbriel-git`, `noctalia`, `xwayland-satellite`
+* **Compositor & Shell:** `umbriel-git`, `noctalia`
 * **Terminal, Shell & Tools:** `kitty`, `starship`, `fastfetch`, `yazi`, `luciole`, `neovim`, `chezmoi`, `xdg-user-dirs`
-* **Audio & Power:** `pipewire`, `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon`, `python-gobject`
-* **Networking & Bluetooth:** `networkmanager`, `bluez`
+* **Audio & Power:** `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon`, `python-gobject`
+* **Networking:** `networkmanager`
 * **Capture, Fonts & GTK:** `wl-clipboard`, `gpu-screen-recorder`, `bibata-cursor-theme-bin`, `maplemono-ttf`, `noto-fonts`, `noto-fonts-emoji`, `adw-gtk-theme`
-* **Security & Keyring:** `oo7`, `libsecret`
-* **Services:** `NetworkManager.service`, `bluetooth.service`, `power-profiles-daemon.service`
+* **Security & Keyring:** `oo7`
+* **Services:** `NetworkManager.service`, `power-profiles-daemon.service`
 
 </details>
 
 <details>
 <summary>NVIDIA (auto-detected, RTX 20-series / Turing+)</summary>
 
-* **Drivers:** `nvidia-open-dkms`, `nvidia-utils`, `egl-wayland`, `libva-nvidia-driver`, `<kernel>-headers`
+* **Drivers:** `nvidia-open-dkms`, `nvidia-utils`, `libva-nvidia-driver`, `<kernel>-headers`
 * **Multilib (if enabled):** `lib32-nvidia-utils`
 
 </details>
@@ -83,7 +83,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 <summary>Optional modules</summary>
 
 * **`desktop`:** `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`
-* **`gaming`** *(requires `[multilib]`)*: `steam`, `proton-cachyos-slr`, `gale`
+* **`gaming`** *(requires `[multilib]`)*: `steam`, `gale`, `epic-games-launcher-bin`
 * **`dev`:** `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin`
 * **`cli`:** `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
 * **`system`:** `btop`, `systemctl-tui`, `systemd-manager-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
