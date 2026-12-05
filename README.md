@@ -51,7 +51,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 ## Notes
 
 * **Networking:** Managed via NetworkManager (Ethernet + Wi-Fi). If `iwd` or `systemd-networkd` is already enabled/active, the services script skips NetworkManager and prints manual switch instructions so it never drops your connection.
-* **NVIDIA:** Auto-detected via `/sys/bus/pci/devices`. Installs `nvidia-open-dkms` (RTX 20-series / Turing+) plus headers for every installed kernel, and `lib32-nvidia-utils` when `[multilib]` is enabled.
+* **NVIDIA:** Auto-detected via `/sys/bus/pci/devices`. Installs `nvidia-open-dkms` (GTX 16 / RTX 20+) plus headers for every installed kernel, and `lib32-nvidia-utils` when `[multilib]` is enabled.
 * **Multilib:** The `gaming` module requires `[multilib]` in `/etc/pacman.conf`. The package script stops with instructions before installing anything if it is missing.
 * **Wallpapers:** `home/.chezmoiexternal.toml` extracts [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` (weekly refresh). Existing files in that folder are left alone.
 * **Noctalia config:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in Noctalia's settings window write to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Use `noctalia-sync` to review drift, `noctalia-sync edit` to keep changes in chezmoi, and `noctalia-sync clear` to delete `settings.toml` and re-apply.
@@ -72,7 +72,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 </details>
 
 <details>
-<summary>NVIDIA (auto-detected, RTX 20-series / Turing+)</summary>
+<summary>NVIDIA (auto-detected, GTX 16 / RTX 20+)</summary>
 
 * **Drivers:** `nvidia-open-dkms`, `nvidia-utils`, `libva-nvidia-driver`, `<kernel>-headers`
 * **Multilib (if enabled):** `lib32-nvidia-utils`
