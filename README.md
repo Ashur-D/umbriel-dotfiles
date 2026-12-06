@@ -52,6 +52,11 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **Multilib:** The `gaming` module requires `[multilib]` in `/etc/pacman.conf`. The package script stops with instructions before installing anything if it is missing.
 * **Wallpapers:** On first install (when `~/Pictures/wallpapers` is empty), the package script downloads [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) once. Existing files are left alone.
 * **Noctalia config:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in Noctalia's settings window write to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Copy anything you want to keep into `config.toml`, then delete `settings.toml`.
+* **Optional CachyOS repos:** For `x86-64-v3`/`v4` builds, `linux-cachyos`, or prebuilt AUR packages, run CachyOS's [repo script](https://wiki.cachyos.org/features/optimized_repos/) before `chezmoi init --apply`:
+  ```sh
+  curl https://mirror.cachyos.org/cachyos-repo.tar.xz -o cachyos-repo.tar.xz
+  tar xvf cachyos-repo.tar.xz && cd cachyos-repo && sudo ./cachyos-repo.sh
+  ```
 
 ## Packages
 
