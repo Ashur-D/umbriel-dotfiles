@@ -19,7 +19,6 @@ chezmoi init --apply Ashur-D/umbriel-dotfiles
 chezmoi diff        # preview changes
 chezmoi apply       # apply changes
 chezmoi init        # re-prompt modules, GPU, or monitor settings
-noctalia-sync       # inspect Noctalia settings.toml drift
 ```
 
 ## Modules
@@ -46,7 +45,6 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 | `home/.chezmoiexternal.toml` | External archives pulled in by chezmoi (wallpapers) |
 | `home/.chezmoiscripts/` | Packages (`yay-bin`), launcher overrides, Yazi plugins, systemd services |
 | `home/dot_config/…` | App configs (`modify_` scripts for Starship and Fastfetch preserve Noctalia's live palette) |
-| `home/dot_local/bin/noctalia-sync` | Inspect (`diff`), `edit`, or `clear` Noctalia runtime overrides |
 
 ## Notes
 
@@ -54,7 +52,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **NVIDIA:** Auto-detected via `/sys/bus/pci/devices`. Installs `nvidia-open-dkms` (GTX 16 / RTX 20+) plus headers for every installed kernel, and `lib32-nvidia-utils` when `[multilib]` is enabled.
 * **Multilib:** The `gaming` module requires `[multilib]` in `/etc/pacman.conf`. The package script stops with instructions before installing anything if it is missing.
 * **Wallpapers:** `home/.chezmoiexternal.toml` extracts [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` (weekly refresh). Existing files in that folder are left alone.
-* **Noctalia config:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in Noctalia's settings window write to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Use `noctalia-sync` to review drift, `noctalia-sync edit` to keep changes in chezmoi, and `noctalia-sync clear` to delete `settings.toml` and re-apply.
+* **Noctalia config:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in Noctalia's settings window write to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Copy anything you want to keep into `config.toml`, then delete `settings.toml`.
 
 ## Packages
 
