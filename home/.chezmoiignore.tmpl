@@ -2,9 +2,6 @@
 {{- if not (has "dev" .enabled) }}
 .config/zed/**
 {{- end }}
-{{- if not (has "cli" .enabled) }}
-.config/yazi/**
-{{- end }}
 {{- if not (has "rice" .enabled) }}
 .config/fastfetch/**
 .config/kitty/shaders/**
@@ -17,12 +14,10 @@
 .config/gtk-3.0/noctalia.css
 .config/gtk-4.0/noctalia.css
 .config/luciole/colors.toml
-.config/yazi/flavors/**
 .config/nvim/lua/matugen*
 
 # Lockfiles & vendor downloads
 .config/nvim/lazy-lock.json
-.config/yazi/plugins/**
 
 # Backups & swap
 **/*.bak

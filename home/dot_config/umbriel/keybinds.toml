@@ -4,7 +4,6 @@
 # Applications & Launchers
 # ============================================================================
 "Mod+Return" = "spawn kitty"
-# "Mod+E" = "spawn kitty --class yazi -e yazi"
 "Mod+E" = "spawn luciole"
 
 # ============================================================================

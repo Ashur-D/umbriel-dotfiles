@@ -52,17 +52,6 @@ command -v fzf &>/dev/null && eval "$(fzf --bash 2>/dev/null || fzf --key-bindin
 # which shadowed the real `umbriel` CLI (msg / windows / config validate).
 alias ustart='start-umbriel'
 
-###------------------- shell wrapper -----------------------###
-if command -v yazi &>/dev/null; then
-    function y() {
-        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-        yazi "$@" --cwd-file="$tmp"
-        IFS= read -r -d '' cwd <"$tmp"
-        [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
-        rm -f -- "$tmp"
-    }
-fi
-
 ###------------------- pi helper -----------------------###
 if command -v pi &>/dev/null; then
     pi() {

@@ -42,7 +42,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 | `home/.chezmoidata/modules.toml` | Modules, NVIDIA packages, launcher-hidden apps |
 | `home/.chezmoi.toml.tmpl` | `init` prompts, GPU and primary monitor detection |
 | `home/.chezmoiignore.tmpl` | Ignored runtime/generated files and disabled module configs |
-| `home/.chezmoiscripts/` | Packages + wallpapers (`yay-bin`), Yazi plugins, launcher overrides + systemd services |
+| `home/.chezmoiscripts/` | Packages + wallpapers (`yay-bin`), launcher overrides + systemd services |
 | `home/dot_config/…` | App configs (`modify_` scripts for Starship and Fastfetch preserve Noctalia's live palette) |
 
 ## Notes
@@ -82,7 +82,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **`desktop`:** `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`, `mpv`, `imv`
 * **`gaming`** *(requires `[multilib]`)*: `steam`, `gale`, `epic-games-launcher-bin`
 * **`dev`:** `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin`
-* **`cli`:** `yazi`, `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
+* **`cli`:** `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`
 * **`system`:** `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
 * **`rice`:** `shader-slang`, `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema`
 

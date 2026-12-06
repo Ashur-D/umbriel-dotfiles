@@ -110,13 +110,11 @@ packages = [
 
 [modules.cli]
 packages = [
-    "yazi",
     "eza",
     "zoxide",
     "fzf",
     "fd",
     "ripgrep",
-    "7zip",
 ]
 [modules.system]
 packages = [
