@@ -129,6 +129,7 @@ packages = [
 
 [modules.rice]
 packages = [
+    "shader-slang",
     "fastfetch",
     "catnap-git",
     "weathr",

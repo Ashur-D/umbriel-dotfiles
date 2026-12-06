@@ -75,5 +75,7 @@ fi
 echo ":: Installing packages..."
 yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
 
-# --- 3. User directories ----------------------------------------------------
+# --- 3. User directories & first-boot placeholders --------------------------
 xdg-user-dirs-update
+mkdir -p "$HOME/.config/kitty/themes"
+[ -e "$HOME/.config/kitty/themes/noctalia.conf" ] || : > "$HOME/.config/kitty/themes/noctalia.conf"

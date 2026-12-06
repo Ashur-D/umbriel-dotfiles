@@ -87,6 +87,6 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **`dev`:** `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin`
 * **`cli`:** `yazi`, `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `7zip`
 * **`system`:** `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git`
-* **`rice`:** `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema`
+* **`rice`:** `shader-slang`, `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema`
 
 </details>
