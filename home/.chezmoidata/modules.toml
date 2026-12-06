@@ -2,7 +2,7 @@
 #
 # A module is a bundle of:
 #   packages           installed by .chezmoiscripts/run_onchange_before_10-packages.sh.tmpl
-#   services           enabled by   .chezmoiscripts/run_after_90-services.sh.tmpl (optional)
+#   services           enabled by   .chezmoiscripts/run_after_setup.sh.tmpl    (optional)
 #   requires_multilib  abort before installing anything if [multilib] is off   (optional)
 #
 # Modules control packages, services, and optional app configs (e.g. Zed is

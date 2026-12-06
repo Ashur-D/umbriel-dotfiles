@@ -75,7 +75,16 @@ fi
 echo ":: Installing packages..."
 yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
 
-# --- 3. User directories & first-boot placeholders --------------------------
+# --- 3. User directories, wallpapers & first-boot placeholders --------------
 xdg-user-dirs-update
 mkdir -p "$HOME/.config/kitty/themes"
 [ -e "$HOME/.config/kitty/themes/noctalia.conf" ] || : > "$HOME/.config/kitty/themes/noctalia.conf"
+
+WALL_DIR="$HOME/Pictures/wallpapers"
+if [ ! -d "$WALL_DIR" ] || [ -z "$(ls -A "$WALL_DIR" 2>/dev/null)" ]; then
+    echo ":: Downloading wallpapers..."
+    mkdir -p "$WALL_DIR"
+    curl -fsSL "https://github.com/Ashur-D/wallpapers/archive/refs/heads/main.tar.gz" \
+        | tar -xz --strip-components=2 -C "$WALL_DIR" --wildcards '*/wallpapers/*' \
+        || warn "Failed to download wallpapers"
+fi

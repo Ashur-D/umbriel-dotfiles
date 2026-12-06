@@ -1,11 +1,45 @@
 #!/bin/bash
-# Enables the systemd services declared by the selected modules.
-# Runs on every apply, but exits immediately when everything is already enabled,
-# so a service that failed last time is retried on the next apply.
+# Runs on every `chezmoi apply`:
+#   1. Hides utility apps from the application launcher (and prunes stale overrides).
+#   2. Enables systemd services declared by the selected modules (exits quickly
+#      when already enabled; retries any service that failed previously).
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
 
+# --- 1. Launcher overrides --------------------------------------------------
+MARKER="# Managed by umbriel-dotfiles"
+APP_DIR="$HOME/.local/share/applications"
+mkdir -p "$APP_DIR"
+
+declare -A want=()
+for app in {{ range .launcher.hidden_apps }}{{ . | quote }} {{ end }}; do
+    if [ -f "/usr/share/applications/$app.desktop" ]; then
+        want["$app"]=1
+    fi
+done
+
+shopt -s nullglob
+for file in "$APP_DIR"/*.desktop; do
+    if grep -qxF "$MARKER" "$file" 2>/dev/null; then
+        name="$(basename "$file" .desktop)"
+        if [ -z "${want[$name]+x}" ]; then
+            rm -f -- "$file"
+        fi
+    fi
+done
+
+if [ ${#want[@]} -gt 0 ]; then
+    for app in "${!want[@]}"; do
+        target="$APP_DIR/$app.desktop"
+        desired="$(printf '%s\n[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$MARKER" "$app")"
+        if [ ! -f "$target" ] || [ "$(cat "$target")" != "$desired" ]; then
+            printf '%s\n' "$desired" > "$target"
+        fi
+    done
+fi
+
+# --- 2. Systemd services ----------------------------------------------------
 {{- $services := list }}
 {{- range (concat (list "core") .enabled | uniq) }}
 {{-   if hasKey $.modules . }}

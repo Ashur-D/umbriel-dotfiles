@@ -42,8 +42,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 | `home/.chezmoidata/modules.toml` | Modules, NVIDIA packages, launcher-hidden apps |
 | `home/.chezmoi.toml.tmpl` | `init` prompts, GPU and primary monitor detection |
 | `home/.chezmoiignore.tmpl` | Ignored runtime/generated files and disabled module configs |
-| `home/.chezmoiexternal.toml` | External archives pulled in by chezmoi (wallpapers) |
-| `home/.chezmoiscripts/` | Packages (`yay-bin`), launcher overrides, Yazi plugins, systemd services |
+| `home/.chezmoiscripts/` | Packages + wallpapers (`yay-bin`), Yazi plugins, launcher overrides + systemd services |
 | `home/dot_config/…` | App configs (`modify_` scripts for Starship and Fastfetch preserve Noctalia's live palette) |
 
 ## Notes
@@ -51,7 +50,7 @@ Everything installable lives in `home/.chezmoidata/modules.toml`. A module bundl
 * **Networking:** Managed via NetworkManager (Ethernet + Wi-Fi). If `iwd` or `systemd-networkd` is already enabled/active, the services script skips NetworkManager and prints manual switch instructions so it never drops your connection.
 * **NVIDIA:** Auto-detected via `/sys/bus/pci/devices`. Installs `nvidia-open-dkms` (GTX 16 / RTX 20+) plus headers for every installed kernel, and `lib32-nvidia-utils` when `[multilib]` is enabled.
 * **Multilib:** The `gaming` module requires `[multilib]` in `/etc/pacman.conf`. The package script stops with instructions before installing anything if it is missing.
-* **Wallpapers:** `home/.chezmoiexternal.toml` extracts [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` (weekly refresh). Existing files in that folder are left alone.
+* **Wallpapers:** On first install (when `~/Pictures/wallpapers` is empty), the package script downloads [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) once. Existing files are left alone.
 * **Noctalia config:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in Noctalia's settings window write to `~/.local/state/noctalia/settings.toml`, which overrides `config.toml`. Copy anything you want to keep into `config.toml`, then delete `settings.toml`.
 
 ## Packages
