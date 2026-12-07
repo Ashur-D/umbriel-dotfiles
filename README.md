@@ -34,10 +34,10 @@ sudo pacman -S --needed git chezmoi
 chezmoi init --apply Ashur-D/umbriel-dotfiles
 ```
 
-`chezmoi init` auto-detects NVIDIA GPUs and your primary display, prompts for optional modules (`desktop`, `gaming`, `dev`, `cli`, `system`, `rice`), installs packages via `yay-bin`, enables services, and deploys configs.
+`chezmoi init` auto-detects GPUs (NVIDIA, AMD, Intel) and your primary display, prompts for optional modules (`desktop`, `gaming`, `dev`, `cli`, `system`, `rice`), installs packages via `yay-bin`, enables services, and deploys configs.
 
 > [!IMPORTANT]
-> Enable `[multilib]` in `/etc/pacman.conf` before running `chezmoi init` if you plan to use the **`gaming`** module or 32-bit NVIDIA libraries (`lib32-nvidia-utils`).
+> Enable `[multilib]` in `/etc/pacman.conf` before running `chezmoi init` if you plan to use the **`gaming`** module or 32-bit GPU libraries (`lib32-*`).
 
 ## Daily Usage
 
@@ -53,7 +53,7 @@ All packages and modules are defined in [`home/.chezmoidata/modules.toml`](home/
 ## Good to Know
 
 *   **Networking:** Enables `NetworkManager`, but skips switching if `iwd` or `systemd-networkd` is already active so your connection won't drop.
-*   **NVIDIA:** Auto-installs `nvidia-open-dkms` (GTX 16 / RTX 20+) and matching kernel headers when detected.
+*   **GPUs:** Auto-detects NVIDIA (`nvidia-open-dkms`, matching `<kernel>-headers`, `nvidia-prime` on hybrid laptops, plus Wayland suspend/resume config), AMD (`mesa`, `vulkan-radeon`), and Intel (`mesa`, `vulkan-intel`, `intel-media-driver`).
 *   **Wallpapers:** Cloned once on first install from [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` if the folder is empty.
 
 > [!NOTE]
@@ -77,10 +77,15 @@ All packages and modules are defined in [`home/.chezmoidata/modules.toml`](home/
 </details>
 
 <details>
-<summary><strong>NVIDIA</strong> — auto-detected (GTX 16 / RTX 20+)</summary>
+<summary><strong>GPU Drivers</strong> — auto-detected</summary>
 
-*   **Drivers:** `nvidia-open-dkms`, `nvidia-utils`, `libva-nvidia-driver`, `<kernel>-headers`
-*   **Multilib *(if enabled)*:** `lib32-nvidia-utils`
+| Vendor | Packages | Multilib *(if enabled)* |
+| :--- | :--- | :--- |
+| **NVIDIA** *(GTX 16 / RTX 20+)* | `nvidia-open-dkms`, `nvidia-utils`, `libva-nvidia-driver`, `<kernel>-headers`, `nvidia-prime` *(hybrid)* | `lib32-nvidia-utils` |
+| **AMD** | `mesa`, `vulkan-radeon` | `lib32-mesa`, `lib32-vulkan-radeon` |
+| **Intel** | `mesa`, `vulkan-intel`, `intel-media-driver` | `lib32-mesa`, `lib32-vulkan-intel` |
+
+NVIDIA also enables `nvidia-suspend`, `nvidia-hibernate`, and `nvidia-resume` services and sets `NVreg_PreserveVideoMemoryAllocations=1` in `/etc/modprobe.d/nvidia-umbriel.conf`.
 
 </details>
 

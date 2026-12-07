@@ -19,6 +19,8 @@
 enabled = ["core"]
 hasNvidia = false
 nvidiaOnly = false
+hasAmd = false
+hasIntel = false
 primaryOutput = "DP-1"
 primaryMode = ""
 
@@ -65,16 +67,44 @@ services = [
     "power-profiles-daemon.service",
 ]
 
-# Added automatically when an NVIDIA GPU is detected at `chezmoi init`.
-[nvidia]
+# Added automatically based on GPUs detected at `chezmoi init`.
+[gpu.nvidia]
 packages = [
     "nvidia-open-dkms",
     "nvidia-utils",
     "libva-nvidia-driver",
 ]
-# Only installed when [multilib] is enabled in /etc/pacman.conf.
+hybrid_packages = [
+    "nvidia-prime",
+]
 multilib_packages = [
     "lib32-nvidia-utils",
+]
+sleep_services = [
+    "nvidia-suspend.service",
+    "nvidia-hibernate.service",
+    "nvidia-resume.service",
+]
+
+[gpu.amd]
+packages = [
+    "mesa",
+    "vulkan-radeon",
+]
+multilib_packages = [
+    "lib32-mesa",
+    "lib32-vulkan-radeon",
+]
+
+[gpu.intel]
+packages = [
+    "mesa",
+    "vulkan-intel",
+    "intel-media-driver",
+]
+multilib_packages = [
+    "lib32-mesa",
+    "lib32-vulkan-intel",
 ]
 
 # ----------------------------------------------------------------------------

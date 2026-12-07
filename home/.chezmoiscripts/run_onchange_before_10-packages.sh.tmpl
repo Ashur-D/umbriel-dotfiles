@@ -55,23 +55,42 @@ PKGS=(
 {{-     end }}
 {{-   end }}
 {{- end }}
+{{- $gpu_pkgs := list }}
+{{- $gpu_multilib := list }}
 {{- if .hasNvidia }}
-    # nvidia
-{{-   range .nvidia.packages }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.nvidia.packages }}
+{{-   if not .nvidiaOnly }}
+{{-     $gpu_pkgs = concat $gpu_pkgs .gpu.nvidia.hybrid_packages }}
+{{-   end }}
+{{-   $gpu_multilib = concat $gpu_multilib .gpu.nvidia.multilib_packages }}
+{{- end }}
+{{- if .hasAmd }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.amd.packages }}
+{{-   $gpu_multilib = concat $gpu_multilib .gpu.amd.multilib_packages }}
+{{- end }}
+{{- if .hasIntel }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.intel.packages }}
+{{-   $gpu_multilib = concat $gpu_multilib .gpu.intel.multilib_packages }}
+{{- end }}
+{{- if $gpu_pkgs }}
+    # gpu
+{{-   range ($gpu_pkgs | uniq) }}
     {{ . | quote }}
 {{-   end }}
 {{- end }}
 )
-{{ if .hasNvidia }}
+{{- if .hasNvidia }}
 # Headers for every installed kernel (linux, linux-lts, linux-zen, ...).
 for f in /usr/lib/modules/*/pkgbase; do
     if [ -f "$f" ]; then PKGS+=("$(<"$f")-headers"); fi
 done
-# 32-bit driver only if [multilib] is enabled.
+{{- end }}
+{{- if $gpu_multilib }}
+# 32-bit GPU drivers only if [multilib] is enabled.
 if grep -q '^\[multilib\]' /etc/pacman.conf; then
-    PKGS+=({{ range .nvidia.multilib_packages }}{{ . | quote }} {{ end }})
+    PKGS+=({{ range ($gpu_multilib | uniq) }}{{ . | quote }} {{ end }})
 fi
-{{ end }}
+{{- end }}
 echo ":: Installing packages..."
 yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
 

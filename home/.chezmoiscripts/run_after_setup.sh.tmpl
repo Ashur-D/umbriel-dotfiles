@@ -3,6 +3,7 @@
 #   1. Hides utility apps from the application launcher (and prunes stale overrides).
 #   2. Enables systemd services declared by the selected modules (exits quickly
 #      when already enabled; retries any service that failed previously).
+#   3. Configures NVIDIA Wayland suspend/resume when NVIDIA is enabled.
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -85,17 +86,35 @@ if [ "$nm_skipped" -eq 1 ]; then
     warn "To switch: sudo systemctl disable --now iwd systemd-networkd && sudo systemctl enable --now NetworkManager"
 fi
 
-if [ ${#pending[@]} -eq 0 ]; then
-    exit 0
-fi
-
 failed=()
-for svc in "${pending[@]}"; do
-    if ! sudo systemctl enable --now "$svc"; then
-        warn "failed to enable $svc"
-        failed+=("$svc")
+if [ ${#pending[@]} -gt 0 ]; then
+    for svc in "${pending[@]}"; do
+        if ! sudo systemctl enable --now "$svc"; then
+            warn "failed to enable $svc"
+            failed+=("$svc")
+        fi
+    done
+fi
+{{- if .hasNvidia }}
+
+# --- 3. NVIDIA suspend/resume & VRAM preservation (Wayland) -----------------
+# Sleep hooks must use `enable` (NOT `--now`) so they only run on suspend/resume.
+for svc in {{ range .gpu.nvidia.sleep_services }}{{ . | quote }} {{ end }}; do
+    if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
+        if ! sudo systemctl enable "$svc"; then
+            warn "failed to enable $svc"
+            failed+=("$svc")
+        fi
     fi
 done
+
+MODPROBE_CONF="/etc/modprobe.d/nvidia-umbriel.conf"
+MODPROBE_WANT="options nvidia NVreg_PreserveVideoMemoryAllocations=1"
+if [ ! -f "$MODPROBE_CONF" ] || [ "$(cat "$MODPROBE_CONF")" != "$MODPROBE_WANT" ]; then
+    printf '%s\n' "$MODPROBE_WANT" | sudo tee "$MODPROBE_CONF" >/dev/null \
+        || warn "failed to write $MODPROBE_CONF"
+fi
+{{- end }}
 
 if [ ${#failed[@]} -gt 0 ]; then
     warn "Could not enable: ${failed[*]} (will retry on the next 'chezmoi apply')"

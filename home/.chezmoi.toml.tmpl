@@ -1,9 +1,12 @@
 {{- /* Rendered by `chezmoi init`. Answers are remembered in ~/.config/chezmoi/chezmoi.toml. */ -}}
 
-{{- /* Detect GPUs from /sys/bus/pci/devices (works on minimal Arch without pciutils/lspci). */ -}}
-{{- $gpu := output "sh" "-c" "has_nv=0; has_other=0; for d in /sys/bus/pci/devices/*; do [ -r \"$d/class\" ] || continue; c=$(cat \"$d/class\"); v=$(cat \"$d/vendor\"); case $c in 0x03*) if [ \"$v\" = 0x10de ]; then has_nv=1; else has_other=1; fi ;; esac; done; printf '%s:%s' \"$has_nv\" \"$has_other\"" | trim -}}
-{{- $detectedNvidia := hasPrefix "1:" $gpu -}}
-{{- $detectedOnly := eq $gpu "1:0" -}}
+{{- /* Detect GPUs from /sys/bus/pci/devices and battery from /sys/class/power_supply (zero dependencies). */ -}}
+{{- $hw := splitList ":" (output "sh" "-c" "nv=0; amd=0; intel=0; bat=0; for d in /sys/bus/pci/devices/*; do [ -r \"$d/class\" ] || continue; case $(cat \"$d/class\") in 0x03*) case $(cat \"$d/vendor\") in 0x10de) nv=1 ;; 0x1002) amd=1 ;; 0x8086) intel=1 ;; esac ;; esac; done; for b in /sys/class/power_supply/BAT*; do [ -e \"$b\" ] && bat=1; done; printf '%s:%s:%s:%s' \"$nv\" \"$amd\" \"$intel\" \"$bat\"" | trim) -}}
+{{- $detectedNvidia := eq (index $hw 0) "1" -}}
+{{- $detectedAmd := eq (index $hw 1) "1" -}}
+{{- $detectedIntel := eq (index $hw 2) "1" -}}
+{{- $hasBattery := eq (index $hw 3) "1" -}}
+{{- $detectedOnly := and $detectedNvidia (or (and (not $detectedAmd) (not $detectedIntel)) (not $hasBattery)) -}}
 
 {{- /* Detect first connected display output from /sys/class/drm (works on TTY without Wayland). */ -}}
 {{- $detectedOutput := output "sh" "-c" "for s in /sys/class/drm/card*-*/status; do [ -r \"$s\" ] || continue; if [ \"$(cat \"$s\")\" = connected ]; then n=$(basename \"$(dirname \"$s\")\"); printf '%s' \"${n#card*-}\"; exit 0; fi; done; printf 'DP-1'" | trim -}}
@@ -20,8 +23,7 @@
 {{- /* Which modules to enable besides `core`. Auto-discovered from modules.toml. */ -}}
 {{- $known := concat (list "none") (without ((include ".chezmoidata/modules.toml" | fromToml).modules | keys | sortAlpha) "core") -}}
 {{- $enabled := without (promptMultichoiceOnce . "enabled" "Optional modules to enable (pick 'none' for core only)" $known (list)) "none" -}}
-{{- /* .chezmoi.sourceDir already includes the `home` root, so keep its parent. */ -}}
-sourceDir = {{ dir .chezmoi.sourceDir | quote }}
+sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [diff]
     exclude = ["scripts"]
@@ -29,6 +31,8 @@ sourceDir = {{ dir .chezmoi.sourceDir | quote }}
 [data]
     hasNvidia = {{ $hasNvidia }}
     nvidiaOnly = {{ $nvidiaOnly }}
+    hasAmd = {{ $detectedAmd }}
+    hasIntel = {{ $detectedIntel }}
     primaryOutput = {{ $primaryOutput | quote }}
     primaryMode = {{ $primaryMode | quote }}
     enabled = {{ $enabled | toJson }}
