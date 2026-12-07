@@ -74,21 +74,30 @@ All packages and modules live in [`home/.chezmoidata/modules.toml`](home/.chezmo
    tar xvf cachyos-repo.tar.xz && cd cachyos-repo && sudo ./cachyos-repo.sh
    ```
 2. Install whichever CachyOS packages you want via `pacman`:
-   ```sh
-   # Kernel & tuning (add linux-cachyos-lts linux-cachyos-lts-headers for an LTS fallback)
-   sudo pacman -S linux-cachyos linux-cachyos-headers cachyos-settings
 
-   # Process priority (auto-boosts games & foreground apps)
+   **Kernel & tuning** *(add `linux-cachyos-lts linux-cachyos-lts-headers` for an LTS fallback)*:
+   ```sh
+   sudo pacman -S linux-cachyos linux-cachyos-headers cachyos-settings
+   ```
+
+   **Process priority** *(auto-boosts games & foreground apps)*:
+   ```sh
    sudo pacman -S ananicy-cpp cachyos-ananicy-rules
    sudo systemctl enable --now ananicy-cpp
+   ```
 
-   # GUI tools
+   **GUI tools:**
+   ```sh
    sudo pacman -S cachyos-hello cachyos-kernel-manager cachyos-packageinstaller
+   ```
 
-   # Extras (gaming bundle, mirror ranker, sched_ext schedulers)
+   **Extras** *(gaming bundle, mirror ranker, `sched_ext` schedulers)*:
+   ```sh
    sudo pacman -S cachyos-gaming-meta cachyos-rate-mirrors scx-scheds
+   ```
 
-   # Fortnite / EAC v2 (requires UEFI + Secure Boot + TPM 2.0)
+   **Fortnite / EAC v2** *(requires UEFI + Secure Boot + TPM 2.0)*:
+   ```sh
    sudo pacman -S linux-cachyos-eac linux-cachyos-eac-nvidia-open cachyos-eac-signing-key sbctl tpm2-tools
    sudo eac-setup
    ```
