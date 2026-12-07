@@ -80,9 +80,15 @@ PKGS=(
 {{- end }}
 )
 {{- if .hasNvidia }}
-# Headers for every installed kernel (linux, linux-lts, linux-zen, ...).
+# Headers for every installed kernel (linux, linux-lts, linux-zen, ...),
+# skipping kernels that already use a prebuilt *-nvidia(-open) package (e.g. linux-cachyos-eac).
 for f in /usr/lib/modules/*/pkgbase; do
-    if [ -f "$f" ]; then PKGS+=("$(<"$f")-headers"); fi
+    [ -f "$f" ] || continue
+    base="$(<"$f")"
+    if pacman -Q "${base}-nvidia-open" >/dev/null 2>&1 || pacman -Q "${base}-nvidia" >/dev/null 2>&1; then
+        continue
+    fi
+    PKGS+=("${base}-headers")
 done
 {{- end }}
 {{- if $gpu_multilib }}
