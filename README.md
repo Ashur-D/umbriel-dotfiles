@@ -20,7 +20,7 @@
 | Component | Tool |
 | :--- | :--- |
 | **Compositor & Shell** | [Umbriel](https://docs.noctalia.dev/umbriel/), [Noctalia](https://noctalia.dev/) |
-| **Terminal & Prompt** | Kitty (custom `.slang` shaders), Starship, Luciole |
+| **Terminal, Prompt & Files** | Kitty (custom `.slang` shaders), Starship, Luciole |
 | **Editors** | Neovim, Zed *(dev module)* |
 | **Audio & Networking** | PipeWire, WirePlumber, NetworkManager |
 | **Theme & Fonts** | `adw-gtk-theme`, Bibata cursor, Maple Mono, Noto |
@@ -42,6 +42,7 @@ chezmoi init --apply Ashur-D/umbriel-dotfiles
 ## Daily Usage
 
 ```bash
+chezmoi update      # pull & apply latest changes
 chezmoi diff        # preview pending changes
 chezmoi apply       # apply changes
 chezmoi init        # reconfigure modules, GPU, or monitor settings
@@ -104,7 +105,7 @@ All packages and modules are defined in [`home/.chezmoidata/modules.toml`](home/
 
 1. Add the [CachyOS optimized repos](https://wiki.cachyos.org/features/optimized_repos/) **before** running `chezmoi init --apply`:
    ```bash
-   curl [https://mirror.cachyos.org/cachyos-repo.tar.xz](https://mirror.cachyos.org/cachyos-repo.tar.xz) -o cachyos-repo.tar.xz
+   curl https://mirror.cachyos.org/cachyos-repo.tar.xz -o cachyos-repo.tar.xz
    tar xvf cachyos-repo.tar.xz && cd cachyos-repo && sudo ./cachyos-repo.sh
    ```
 
