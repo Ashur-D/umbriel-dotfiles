@@ -1,112 +1,90 @@
-# ----------------------------------------------------------------------------
-# Window rules
+# ============================================================================
+# Window & Layer Rules
 # Matching rules combine; for the same field, the later rule wins.
-# Windows default to fully opaque, so only opt in below.
-# Use `umbriel windows` to find app IDs.
-# ----------------------------------------------------------------------------
+# Windows default to opaque and tiled. Run `umbriel windows` to inspect IDs.
+# ============================================================================
 
 # ----------------------------------------------------------------------------
-# Blur only
-# Apps that are already transparent themselves (kitty background_opacity,
-# Zed blur theme). Compositor opacity would fade the text too.
+# Blur & Opacity
 # ----------------------------------------------------------------------------
 [[window_rule]]
 match.app_id = [
     '^kitty$',
     '^dev\.zed\.Zed$',
     'luciole',
-]
-blur = true
-
-# ----------------------------------------------------------------------------
-# Opacity + blur
-# Apps with no native transparency option.
-# ----------------------------------------------------------------------------
-[[window_rule]]
-match.app_id = [
     '^discord$',
     '^com\.t3tools\.T3Code$',
 ]
+blur = true
+
+# Compositor opacity for apps without native transparency
+[[window_rule]]
+match.app_id = ['^discord$', '^com\.t3tools\.T3Code$']
 opacity = 0.85
-blur = true
 
-# ----------------------------------------------------------------------------
-# Per-app overrides
-# ----------------------------------------------------------------------------
-
-[[window_rule]]
-match.app_id = [
-    '^zen$',
-]
-opacity = 0.90
-blur = true
-
-# ----------------------------------------------------------------------------
-# Steam Rules
-# ----------------------------------------------------------------------------
-# All Steam windows: always floating and 100% opaque (no blur/transparency artifacts)
-[[window_rule]]
-match.app_id = "^steam.*$"
-default_floating = true
-opacity = 1.0
-
-# Main Steam client window size & placement
-[[window_rule]]
-match.app_id = "^steam$"
-match.title = "^Steam$"
-default_floating_size_px = { width = 1100, height = 700 }
-default_position = { x = 0, y = 0, anchor = "center" }
-
-# Steam Friends list size
-[[window_rule]]
-match.app_id = "^steam$"
-match.title = "^Friends List$"
-default_floating_size_px = { width = 460, height = 800 }
-
-# ----------------------------------------------------------------------------
-# Dialogs & Utilities
-# ----------------------------------------------------------------------------
-# File pickers & transfer dialogs
-[[window_rule]]
-match.title = "^(Open File|Select|Choose a wallpaper|Open Folder|Save As|Library|Choose Where to Download|File Operation Progress|Rename|Copy Files|Move Files|Search Files)$"
-default_floating = true
-
-# ----------------------------------------------------------------------------
-# Desktop Shell (Noctalia)
-# ----------------------------------------------------------------------------
-# Blur all Noctalia bars, panels, notifications, and popups
+# Noctalia shell surfaces
 [[layer_rule]]
-match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^\"]*)$"
+match.namespace = '^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^"]*)$'
 blur = true
 blur_ignore_alpha = 0.5
 blur_popups = true
 
-# Noctalia Settings window: always float and center
+# ----------------------------------------------------------------------------
+# Floating & Sizing
+# ----------------------------------------------------------------------------
+# File pickers & transfer dialogs
 [[window_rule]]
-match.app_id = "^dev\\.noctalia\\.Noctalia$"
+match.title = [
+    '^Open File$',
+    '^Open Folder$',
+    '^Save As$',
+    '^Select$',
+    '^Choose a wallpaper$',
+    '^Choose Where to Download$',
+    '^Library$',
+    '^File Operation Progress$',
+    '^Rename$',
+    '^Copy Files$',
+    '^Move Files$',
+    '^Search Files$',
+]
 default_floating = true
+
+# Steam client (excludes games, which use steam_app_*)
+[[window_rule]]
+match.app_id = '^steam$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '^steam$'
+match.title = '^Steam$'
+default_floating_size_px = { width = 1100, height = 700 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+[[window_rule]]
+match.app_id = '^steam$'
+match.title = '^Friends List$'
+default_floating_size_px = { width = 460, height = 800 }
+
+# Centered floating apps
+[[window_rule]]
+match.app_id = [
+    '^dev\.noctalia\.Noctalia$',
+    'luciole',
+    '^dev\.zed\.Zed$',
+    '^com\.t3tools\.T3Code$',
+]
+default_floating = true
+default_position = { x = 0, y = 0, anchor = "center" }
+
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.Noctalia$'
 default_floating_size_px = { width = 1280, height = 920 }
-default_position = { x = 0, y = 0, anchor = "center" }
 
-# ----------------------------------------------------------------------------
-# Floating utilities
-# ----------------------------------------------------------------------------
-# Luciole: float at ~70% of the usable area, centered
 [[window_rule]]
-match.app_id = "luciole"
-default_floating = true
+match.app_id = 'luciole'
 default_floating_size = { width = 0.70, height = 0.75 }
-default_position = { x = 0, y = 0, anchor = "center" }
-
-# Yazi (kitty --class yazi): slightly bigger, still bounded
-[[window_rule]]
-match.app_id = "^yazi$"
-default_floating = true
-default_floating_size = { width = 0.75, height = 0.80 }
-default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
-match.app_id = "zed"
-default_floating = true
+match.app_id = ['^dev\.zed\.Zed$', '^com\.t3tools\.T3Code$']
 default_floating_size = { width = 0.95, height = 0.95 }
-default_position = { x = 0, y = 0, anchor = "center" }
