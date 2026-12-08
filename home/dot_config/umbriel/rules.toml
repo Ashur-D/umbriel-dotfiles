@@ -17,7 +17,6 @@ match.app_id = [
     'luciole',
 ]
 blur = true
-blur_optimized = true
 
 # ----------------------------------------------------------------------------
 # Opacity + blur
@@ -30,7 +29,6 @@ match.app_id = [
 ]
 opacity = 0.85
 blur = true
-blur_optimized = true
 
 # ----------------------------------------------------------------------------
 # Per-app overrides
@@ -42,7 +40,6 @@ match.app_id = [
 ]
 opacity = 0.90
 blur = true
-blur_optimized = true
 
 # ----------------------------------------------------------------------------
 # Steam Rules
@@ -99,6 +96,13 @@ default_position = { x = 0, y = 0, anchor = "center" }
 match.app_id = "luciole"
 default_floating = true
 default_floating_size = { width = 0.70, height = 0.75 }
+default_position = { x = 0, y = 0, anchor = "center" }
+
+# Yazi (kitty --class yazi): slightly bigger, still bounded
+[[window_rule]]
+match.app_id = "^yazi$"
+default_floating = true
+default_floating_size = { width = 0.75, height = 0.80 }
 default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
