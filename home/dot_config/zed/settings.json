@@ -9,6 +9,7 @@
 {
   // --- Core Editor Settings ---
   "cli_default_open_behavior": "new_window",
+  "restore_on_startup": "none",
   "markdown_preview": {
     "max_width": 1200.0
   },
