@@ -1,7 +1,26 @@
+local function get_lualine_theme()
+  local ok, theme = pcall(require, "lualine.themes.base16")
+  if not ok or type(theme) ~= "table" then
+    return "base16"
+  end
+  for _, mode in pairs(theme) do
+    if type(mode) == "table" and type(mode.c) == "table" then
+      mode.c.bg = "NONE"
+    end
+  end
+  return theme
+end
+
 local function apply_matugen()
   local ok, matugen = pcall(require, "matugen")
   if ok then
     matugen.setup()
+  end
+  for _, g in ipairs({ "StatusLine", "StatusLineNC" }) do
+    local def = vim.api.nvim_get_hl(0, { name = g, link = false })
+    def.bg = nil
+    def.ctermbg = nil
+    vim.api.nvim_set_hl(0, g, def)
   end
 end
 
@@ -22,7 +41,7 @@ return {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
       opts.options = opts.options or {}
-      opts.options.theme = "base16"
+      opts.options.theme = get_lualine_theme()
       opts.options.section_separators = { left = "", right = "" }
       opts.options.component_separators = ""
 
