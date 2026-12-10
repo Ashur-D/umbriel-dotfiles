@@ -118,6 +118,33 @@ require("lazy").setup({
       },
     },
   },
+  {
+    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
+    config = function()
+      local ok, ts = pcall(require, "nvim-treesitter")
+      if ok and ts.install then
+        ts.install({ "bash", "json", "lua", "markdown", "toml", "yaml" })
+      end
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(ev)
+          pcall(vim.treesitter.start, ev.buf)
+        end,
+      })
+    end,
+  },
+  {
+    "echasnovski/mini.pairs",
+    event = "InsertEnter",
+    opts = {},
+  },
+  {
+    "lewis6991/gitsigns.nvim",
+    event = "BufReadPre",
+    opts = {},
+  },
 }, {
   rocks = { enabled = false },
   checker = { enabled = false },
