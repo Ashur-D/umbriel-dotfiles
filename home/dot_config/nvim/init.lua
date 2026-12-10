@@ -96,6 +96,7 @@ require("colorizer").setup({
   },
 })
 
+vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site/pack/core/opt/nvim-treesitter/runtime")
 local ok_ts, ts = pcall(require, "nvim-treesitter")
 if ok_ts and ts.install then
   ts.install({ "bash", "json", "lua", "markdown", "toml", "yaml" })
