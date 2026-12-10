@@ -8,7 +8,7 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
   // --- Core Editor Settings ---
-  "cli_default_open_behavior": "existing_window",
+  "cli_default_open_behavior": "new_window",
   "markdown_preview": {
     "max_width": 1200.0
   },
