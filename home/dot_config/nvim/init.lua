@@ -20,132 +20,91 @@ vim.opt.showmode = false -- shown in lualine
 vim.opt.showcmd = false  -- hide raw keycode echoes in bottom-right cmdline
 
 -- ============================================================================
--- Bootstrap lazy.nvim
+-- Plugins (native Neovim vim.pack)
 -- ============================================================================
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-  vim.fn.system({
-    "git",
-    "clone",
-    "--filter=blob:none",
-    "--branch=stable",
-    "https://github.com/folke/lazy.nvim.git",
-    lazypath,
-  })
-end
-vim.opt.rtp:prepend(lazypath)
+vim.pack.add({
+  "https://github.com/RRethy/base16-nvim",
+  "https://github.com/nvim-tree/nvim-web-devicons",
+  "https://github.com/nvim-lualine/lualine.nvim",
+  "https://github.com/NvChad/nvim-colorizer.lua",
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+  "https://github.com/echasnovski/mini.pairs",
+  "https://github.com/lewis6991/gitsigns.nvim",
+}, { confirm = false })
 
 -- ============================================================================
--- Helpers (Noctalia matugen theme + transparent rounded lualine)
+-- Theme (Noctalia matugen) + transparent rounded lualine
 -- ============================================================================
-local function apply_matugen()
-  local ok, matugen = pcall(require, "matugen")
-  if ok then
-    matugen.setup()
-  end
-  for _, g in ipairs({ "StatusLine", "StatusLineNC" }) do
-    local def = vim.api.nvim_get_hl(0, { name = g, link = false })
-    def.bg = nil
-    def.ctermbg = nil
-    vim.api.nvim_set_hl(0, g, def)
-  end
+local ok, matugen = pcall(require, 'matugen')
+if ok then
+  matugen.setup()
+end
+for _, g in ipairs({ "StatusLine", "StatusLineNC" }) do
+  local def = vim.api.nvim_get_hl(0, { name = g, link = false })
+  def.bg = nil
+  def.ctermbg = nil
+  vim.api.nvim_set_hl(0, g, def)
 end
 
-local function get_lualine_theme()
-  local ok, theme = pcall(require, "lualine.themes.base16")
-  if not ok or type(theme) ~= "table" then
-    return "base16"
-  end
-  for _, mode in pairs(theme) do
+local lualine_theme = "base16"
+local ok_ll, t = pcall(require, "lualine.themes.base16")
+if ok_ll and type(t) == "table" then
+  for _, mode in pairs(t) do
     if type(mode) == "table" and type(mode.c) == "table" then
       mode.c.bg = "NONE"
     end
   end
-  return theme
+  lualine_theme = t
 end
 
--- ============================================================================
--- Plugins
--- ============================================================================
-require("lazy").setup({
-  {
-    "RRethy/base16-nvim",
-    lazy = false,
-    priority = 1000,
-    config = apply_matugen,
+require("lualine").setup({
+  options = {
+    theme = lualine_theme,
+    globalstatus = true,
+    section_separators = { left = "", right = "" },
+    component_separators = "",
   },
-  {
-    "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
-    opts = function()
-      return {
-        options = {
-          theme = get_lualine_theme(),
-          globalstatus = true,
-          section_separators = { left = "", right = "" },
-          component_separators = "",
-        },
-        sections = {
-          lualine_a = { { "mode", separator = { left = "", right = "" }, right_padding = 2 } },
-          lualine_b = { "branch" },
-          lualine_c = { { "filename", path = 1 } },
-          lualine_x = { "diagnostics" },
-          lualine_y = { "progress", "location" },
-          lualine_z = {
-            {
-              function()
-                return " " .. os.date("%R")
-              end,
-              separator = { left = "", right = "" },
-              left_padding = 2,
-            },
-          },
-        },
-      }
-    end,
-  },
-  {
-    "NvChad/nvim-colorizer.lua",
-    event = "BufReadPre",
-    opts = {
-      filetypes = { "*" },
-      user_default_options = {
-        names = true,
-        RGB = true,
-        RRGGBB = true,
-        RRGGBBAA = true,
-        mode = "background",
+  sections = {
+    lualine_a = { { "mode", separator = { left = "", right = "" }, right_padding = 2 } },
+    lualine_b = { "branch" },
+    lualine_c = { { "filename", path = 1 } },
+    lualine_x = { "diagnostics" },
+    lualine_y = { "progress", "location" },
+    lualine_z = {
+      {
+        function()
+          return " " .. os.date("%R")
+        end,
+        separator = { left = "", right = "" },
+        left_padding = 2,
       },
     },
   },
-  {
-    "nvim-treesitter/nvim-treesitter",
-    branch = "main",
-    lazy = false,
-    build = ":TSUpdate",
-    config = function()
-      local ok, ts = pcall(require, "nvim-treesitter")
-      if ok and ts.install then
-        ts.install({ "bash", "json", "lua", "markdown", "toml", "yaml" })
-      end
-      vim.api.nvim_create_autocmd("FileType", {
-        callback = function(ev)
-          pcall(vim.treesitter.start, ev.buf)
-        end,
-      })
-    end,
-  },
-  {
-    "echasnovski/mini.pairs",
-    event = "InsertEnter",
-    opts = {},
-  },
-  {
-    "lewis6991/gitsigns.nvim",
-    event = "BufReadPre",
-    opts = {},
-  },
-}, {
-  rocks = { enabled = false },
-  checker = { enabled = false },
 })
+
+-- ============================================================================
+-- Editor plugins
+-- ============================================================================
+require("colorizer").setup({
+  filetypes = { "*" },
+  user_default_options = {
+    names = true,
+    RGB = true,
+    RRGGBB = true,
+    RRGGBBAA = true,
+    mode = "background",
+  },
+})
+
+local ok_ts, ts = pcall(require, "nvim-treesitter")
+if ok_ts and ts.install then
+  ts.install({ "bash", "json", "lua", "markdown", "toml", "yaml" })
+end
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(ev)
+    pcall(vim.treesitter.start, ev.buf)
+  end,
+})
+
+require("mini.pairs").setup()
+require("gitsigns").setup()
