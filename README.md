@@ -97,7 +97,7 @@ NVIDIA also enables `nvidia-suspend`, `nvidia-hibernate`, and `nvidia-resume` se
 | **`desktop`** | `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`, `mpv`, `imv` |
 | **`gaming`** *(requires `[multilib]`)* | `steam`, `gale`, `epic-games-launcher-bin` |
 | **`dev`** | `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin` |
-| **`cli`** | `eza`, `zoxide`, `fzf`, `fd`, `ripgrep` |
+| **`cli`** | `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `yazi` |
 | **`system`** | `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git` |
 | **`rice`** | `shader-slang`, `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema` |
 

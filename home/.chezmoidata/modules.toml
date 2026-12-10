@@ -145,6 +145,7 @@ packages = [
     "fzf",
     "fd",
     "ripgrep",
+    "yazi",
 ]
 [modules.system]
 packages = [
