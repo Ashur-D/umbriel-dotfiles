@@ -20,7 +20,7 @@
   "soft_wrap": "editor_width",
 
   // --- Appearance & Theming ---
-  "icon_theme": "Catppuccin Macchiato",
+  "icon_theme": "Colored Zed Icons Theme Dark",
   "theme": {
     "mode": "dark",
     "light": "Noctalia Light Transparent",
@@ -39,7 +39,7 @@
     "rainbow-csv": true,
     "xml": true,
     // Themes & icons
-    "catppuccin-icons": true,
+    "colored-zed-icons-theme": true,
     "catppuccin-blur": false,
     "one-dark-pro": false,
     "nightfox": false,
