@@ -38,49 +38,7 @@ vim.opt.rtp:prepend(lazypath)
 -- ============================================================================
 -- Helpers (Noctalia matugen theme + transparent rounded lualine)
 -- ============================================================================
-local function get_lualine_theme()
-  package.loaded["lualine.themes.base16"] = nil
-  local ok, theme = pcall(require, "lualine.themes.base16")
-  if not ok or type(theme) ~= "table" then
-    return "base16"
-  end
-  for _, mode in pairs(theme) do
-    if type(mode) == "table" and type(mode.c) == "table" then
-      mode.c.bg = "NONE"
-    end
-  end
-  return theme
-end
-
-local function lualine_config()
-  return {
-    options = {
-      theme = get_lualine_theme(),
-      globalstatus = true,
-      section_separators = { left = "", right = "" },
-      component_separators = "",
-    },
-    sections = {
-      lualine_a = { { "mode", separator = { left = "", right = "" }, right_padding = 2 } },
-      lualine_b = { "branch" },
-      lualine_c = { { "filename", path = 1 } },
-      lualine_x = { "diagnostics" },
-      lualine_y = { "progress", "location" },
-      lualine_z = {
-        {
-          function()
-            return " " .. os.date("%R")
-          end,
-          separator = { left = "", right = "" },
-          left_padding = 2,
-        },
-      },
-    },
-  }
-end
-
 local function apply_matugen()
-  package.loaded["matugen"] = nil
   local ok, matugen = pcall(require, "matugen")
   if ok then
     matugen.setup()
@@ -91,18 +49,19 @@ local function apply_matugen()
     def.ctermbg = nil
     vim.api.nvim_set_hl(0, g, def)
   end
-  if package.loaded["lualine"] then
-    pcall(require("lualine").setup, lualine_config())
+end
+
+local function get_lualine_theme()
+  local ok, theme = pcall(require, "lualine.themes.base16")
+  if not ok or type(theme) ~= "table" then
+    return "base16"
   end
-  if _G.__matugen_signal then
-    _G.__matugen_signal:stop()
-    _G.__matugen_signal:close()
+  for _, mode in pairs(theme) do
+    if type(mode) == "table" and type(mode.c) == "table" then
+      mode.c.bg = "NONE"
+    end
   end
-  local sig = vim.uv.new_signal()
-  if sig then
-    _G.__matugen_signal = sig
-    sig:start("sigusr1", vim.schedule_wrap(apply_matugen))
-  end
+  return theme
 end
 
 -- ============================================================================
@@ -118,7 +77,32 @@ require("lazy").setup({
   {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" },
-    opts = lualine_config,
+    opts = function()
+      return {
+        options = {
+          theme = get_lualine_theme(),
+          globalstatus = true,
+          section_separators = { left = "", right = "" },
+          component_separators = "",
+        },
+        sections = {
+          lualine_a = { { "mode", separator = { left = "", right = "" }, right_padding = 2 } },
+          lualine_b = { "branch" },
+          lualine_c = { { "filename", path = 1 } },
+          lualine_x = { "diagnostics" },
+          lualine_y = { "progress", "location" },
+          lualine_z = {
+            {
+              function()
+                return " " .. os.date("%R")
+              end,
+              separator = { left = "", right = "" },
+              left_padding = 2,
+            },
+          },
+        },
+      }
+    end,
   },
   {
     "NvChad/nvim-colorizer.lua",
