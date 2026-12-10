@@ -17,6 +17,7 @@ vim.opt.smartcase = true
 vim.opt.scrolloff = 8
 vim.opt.undofile = true
 vim.opt.showmode = false -- shown in lualine
+vim.opt.showcmd = false  -- hide raw keycode echoes in bottom-right cmdline
 
 -- ============================================================================
 -- Bootstrap lazy.nvim
@@ -85,7 +86,7 @@ require("lazy").setup({
           component_separators = "",
         },
         sections = {
-          lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
+          lualine_a = { { "mode", separator = { left = "", right = "" }, right_padding = 2 } },
           lualine_b = { "branch" },
           lualine_c = { { "filename", path = 1 } },
           lualine_x = { "diagnostics" },
@@ -95,7 +96,7 @@ require("lazy").setup({
               function()
                 return " " .. os.date("%R")
               end,
-              separator = { right = "" },
+              separator = { left = "", right = "" },
               left_padding = 2,
             },
           },
