@@ -6,8 +6,11 @@
 #   requires_multilib  abort before installing anything if [multilib] is off   (optional)
 #
 # Modules control packages, services, and optional app configs (e.g. Zed is
-# skipped when `dev` is disabled). Deselecting a module does not uninstall its
-# packages or disable its services.
+# skipped when `dev` is disabled). Each module is installed as a local
+# meta-package `umbriel-dotfiles-<name>` that depends on its packages, so
+# deselecting a module (or deleting a package from a list) removes it from the
+# system on the next `chezmoi apply`, after a confirmation prompt. Services
+# are not disabled.
 #
 # `core` is always on. Everything else is chosen at `chezmoi init`
 # (stored as `enabled` in ~/.config/chezmoi/chezmoi.toml).

@@ -50,6 +50,8 @@ chezmoi init        # reconfigure modules, GPU, or monitor settings
 
 All packages and modules are defined in [`home/.chezmoidata/modules.toml`](home/.chezmoidata/modules.toml). Add or remove a `[modules.<name>]` block there—no scripts need editing.
 
+Each module is installed as a meta-package (`umbriel-dotfiles-<name>`), so disabling a module or deleting a package from a list uninstalls it on the next `chezmoi apply` (you're asked to confirm first). `pacman -Qg umbriel-dotfiles` shows what's installed.
+
 ## Good to Know
 
 *   **Networking:** Enables `NetworkManager`, but skips switching if `iwd` or `systemd-networkd` is already active so your connection won't drop.
