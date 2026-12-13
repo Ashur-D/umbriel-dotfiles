@@ -100,7 +100,7 @@ fi
 [ ${#gpu[@]} -gt 0 ] && META[gpu]="${gpu[*]}"
 
 # Every package, deduplicated.
-mapfile -t PKGS < <(printf '%s\n' ${META[@]} | sort -u)
+mapfile -t PKGS < <(for list in "${META[@]}"; do tr ' ' '\n' <<<"$list"; done | sort -u)
 
 # Dependencies of the meta-packages installed by the previous run.
 mapfile -t OLD_METAS < <(pacman -Qgq "$META_GROUP" 2>/dev/null || true)

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly: catch AUR packages that vanish or get renamed
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: render (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core only, no GPU
+            data: '{"enabled": [], "hasNvidia": false, "nvidiaOnly": false, "hasAmd": false, "hasIntel": false, "primaryOutput": "DP-1", "primaryMode": ""}'
+          - name: all modules, hybrid laptop
+            data: '{"enabled": ["desktop", "gaming", "dev", "cli", "system", "rice"], "hasNvidia": true, "nvidiaOnly": false, "hasAmd": false, "hasIntel": true, "primaryOutput": "eDP-1", "primaryMode": "1920x1080@60"}'
+          - name: nvidia desktop
+            data: '{"enabled": ["desktop", "dev"], "hasNvidia": true, "nvidiaOnly": true, "hasAmd": false, "hasIntel": false, "primaryOutput": "DP-1", "primaryMode": ""}'
+          - name: amd desktop
+            data: '{"enabled": ["gaming", "cli"], "hasNvidia": false, "nvidiaOnly": false, "hasAmd": true, "hasIntel": false, "primaryOutput": "HDMI-A-1", "primaryMode": ""}'
+    steps:
+      - run: pacman -Syu --noconfirm --needed chezmoi shellcheck python luajit git
+      - uses: actions/checkout@v4
+      - run: .github/scripts/render-check.sh '${{ matrix.data }}'
+
+  packages:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Enable [multilib] and sync
+        run: |
+          grep -q '^\[multilib\]' /etc/pacman.conf \
+            || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
+          pacman -Syu --noconfirm --needed python
+      - uses: actions/checkout@v4
+      - run: .github/scripts/check-packages.py
