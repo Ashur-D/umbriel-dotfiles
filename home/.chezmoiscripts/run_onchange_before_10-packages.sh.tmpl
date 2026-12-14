@@ -6,9 +6,13 @@
 # the packages themselves are marked as dependencies. So:
 #   - disabling a module removes its meta-package, and
 #   - dropping a package from a list (or a whole module) leaves it orphaned,
-# and the script offers to remove those orphans (only packages it managed).
+# and the script asks (default: no) before removing those orphans. It only ever
+# offers packages one of its meta-packages used to depend on.
 #
-# Re-runs only when the package list, multilib requirements, or GPU settings change.
+# Re-runs when the package list, GPU settings, installed kernels, or [multilib]
+# change. Machine state that should trigger a re-run (rendered by chezmoi):
+#   kernels:  {{ output "sh" "-c" "cat /usr/lib/modules/*/pkgbase 2>/dev/null | sort -u | tr '\\n' ' '; true" | trim }}
+#   multilib: {{ output "sh" "-c" "grep -c '^\\[multilib\\]' /etc/pacman.conf 2>/dev/null; true" | trim }}
 set -euo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -53,6 +57,12 @@ if ! command -v yay >/dev/null 2>&1; then
 fi
 
 # --- 2. Package lists, one per meta-package ---------------------------------
+{{- /* Module names become pacman package names; `gpu` is reserved. */}}
+{{- range (keys .modules) }}
+{{-   if or (eq . "gpu") (not (regexMatch "^[a-z0-9][a-z0-9_-]*$" .)) }}
+{{-     fail (printf "modules.toml: invalid module name %q (use lowercase letters, digits, - and _; 'gpu' is reserved)" .) }}
+{{-   end }}
+{{- end }}
 META_GROUP="umbriel-dotfiles"
 declare -A META=()
 {{- range (concat (list "core") .enabled | uniq) }}
@@ -97,24 +107,32 @@ if grep -q '^\[multilib\]' /etc/pacman.conf; then
     gpu+=({{ range ($gpu_multilib | uniq) }}{{ . | quote }} {{ end }})
 fi
 {{- end }}
-[ ${#gpu[@]} -gt 0 ] && META[gpu]="${gpu[*]}"
+if [ ${#gpu[@]} -gt 0 ]; then META[gpu]="${gpu[*]}"; fi
 
-# Every package, deduplicated.
-mapfile -t PKGS < <(for list in "${META[@]}"; do tr ' ' '\n' <<<"$list"; done | sort -u)
+# Every package, deduplicated (a module may have no packages, hence the sed).
+mapfile -t PKGS < <(for list in "${META[@]}"; do tr ' ' '\n' <<<"$list"; done | sed '/^$/d' | sort -u)
 
-# Dependencies of the meta-packages installed by the previous run.
+# Removal candidates: deps of the meta-packages from the previous run, plus
+# anything the user declined to remove last time.
+PENDING_FILE="$LOG_DIR/pending-orphans"
 mapfile -t OLD_METAS < <(pacman -Qgq "$META_GROUP" 2>/dev/null || true)
-OLD_DEPS=()
-if [ ${#OLD_METAS[@]} -gt 0 ]; then
-    mapfile -t OLD_DEPS < <(LC_ALL=C pacman -Qi "${OLD_METAS[@]}" \
-        | awk -F' : ' '/^Depends On/ && $2 != "None" { print $2 }' | tr -s ' ' '\n' | sed '/^$/d' | sort -u)
-fi
+CANDIDATES=()
+{
+    if [ ${#OLD_METAS[@]} -gt 0 ]; then
+        # `Depends On` wraps onto indented lines when it's long.
+        LC_ALL=C pacman -Qi "${OLD_METAS[@]}" | awk '
+            /^Depends On/ { cap = 1; sub(/^Depends On *: */, ""); print; next }
+            cap && /^ /   { print; next }
+                          { cap = 0 }'
+    fi
+    [ -f "$PENDING_FILE" ] && cat "$PENDING_FILE"
+} > "$LOG_DIR/.candidates" || true
+mapfile -t CANDIDATES < <(tr -s ' ' '\n' < "$LOG_DIR/.candidates" | sed '/^$/d; /^None$/d' | sort -u)
+rm -f "$LOG_DIR/.candidates"
 
 # --- 3. Install packages, then the meta-packages that own them --------------
 echo ":: Installing packages..."
 yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
-# Owned by a meta-package now, so they become orphans once no module wants them.
-sudo pacman -D --asdeps "${PKGS[@]}" >/dev/null
 
 echo ":: Building meta-packages..."
 build=$(mktemp -d)
@@ -135,11 +153,17 @@ depends=($deps)
 options=(!debug !strip)
 package() { :; }
 PKGBUILD
-    (cd "$dir" && PKGDEST="$build/out" makepkg -f --nodeps >/dev/null)
+    # Pin PKGEXT and skip signing so a custom makepkg.conf can't break this.
+    (cd "$dir" && PKGDEST="$build/out" PKGEXT=.pkg.tar.zst makepkg -f --nodeps --nosign >/dev/null)
 done
-sudo pacman -U --noconfirm "$build"/out/*.pkg.tar.*
+sudo pacman -U --noconfirm "$build"/out/*.pkg.tar.zst
 rm -rf "$build"
 trap - EXIT
+
+# Only now that the meta-packages own them: mark packages as dependencies, so
+# they become orphans once no module wants them. (Doing this before the
+# meta-packages were installed could leave the whole desktop orphaned.)
+sudo pacman -D --asdeps "${PKGS[@]}" >/dev/null
 
 # --- 4. Drop meta-packages for disabled modules -----------------------------
 STALE=()
@@ -152,17 +176,25 @@ if [ ${#STALE[@]} -gt 0 ]; then
 fi
 
 # --- 5. Offer to remove packages no module wants anymore --------------------
-# Only packages a previous meta-package depended on; never anything else.
 ORPHANS=()
-if [ ${#OLD_DEPS[@]} -gt 0 ]; then
-    mapfile -t ORPHANS < <(comm -12 <(printf '%s\n' "${OLD_DEPS[@]}") <(pacman -Qdtq 2>/dev/null | sort -u))
+if [ ${#CANDIDATES[@]} -gt 0 ]; then
+    mapfile -t ORPHANS < <(comm -12 <(printf '%s\n' "${CANDIDATES[@]}") <(pacman -Qdtq 2>/dev/null | sort -u))
 fi
+rm -f "$PENDING_FILE"
 if [ ${#ORPHANS[@]} -gt 0 ]; then
     echo ":: No longer wanted by any module: ${ORPHANS[*]}"
+    ans=n
     if [ -t 0 ]; then
-        sudo pacman -Rns "${ORPHANS[@]}" || warn "Kept the packages above."
+        read -r -p ":: Uninstall them? [y/N] " ans || ans=n
     else
-        warn "Not interactive; remove them with: sudo pacman -Rns ${ORPHANS[*]}"
+        warn "Not interactive; skipping removal."
+    fi
+    if [[ $ans == [yY]* ]]; then
+        sudo pacman -Rns --noconfirm "${ORPHANS[@]}"
+    else
+        # Offered again on the next run of this script.
+        printf '%s\n' "${ORPHANS[@]}" > "$PENDING_FILE"
+        echo ":: Kept. To remove later: sudo pacman -Rns ${ORPHANS[*]}"
     fi
 fi
 
