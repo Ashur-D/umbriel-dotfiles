@@ -20,7 +20,7 @@
 | Component | Tool |
 | :--- | :--- |
 | **Compositor & Shell** | [Umbriel](https://docs.noctalia.dev/umbriel/), [Noctalia](https://noctalia.dev/) |
-| **Terminal, Prompt & Files** | Kitty (custom `.slang` shaders), Starship, Luciole |
+| **Terminal, Prompt & Files** | Kitty, Starship, Luciole |
 | **Editors** | Neovim, Zed *(dev module)* |
 | **Audio & Networking** | PipeWire, WirePlumber, NetworkManager |
 | **Theme & Fonts** | `adw-gtk-theme`, Bibata cursor, Maple Mono, Noto |
@@ -101,7 +101,7 @@ NVIDIA also enables `nvidia-suspend`, `nvidia-hibernate`, and `nvidia-resume` se
 | **`dev`** | `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin` |
 | **`cli`** | `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `yazi` |
 | **`system`** | `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git` |
-| **`rice`** | `shader-slang`, `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema` |
+| **`rice`** | `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema` |
 
 </details>
 
