@@ -55,55 +55,26 @@ Each module is installed as a meta-package (`umbriel-dotfiles-<name>`), so disab
 ## Good to Know
 
 *   **Networking:** Enables `NetworkManager`, but skips switching if `iwd` or `systemd-networkd` is already active so your connection won't drop.
-*   **GPUs:** Auto-detects NVIDIA (`nvidia-open-dkms`, matching `<kernel>-headers`, `nvidia-prime` on hybrid laptops, plus Wayland suspend/resume config), AMD (`mesa`, `vulkan-radeon`), and Intel (`mesa`, `vulkan-intel`, `intel-media-driver`).
+*   **GPUs:** Auto-detects NVIDIA (open drivers for GTX 16 / RTX 20+, with headers for every installed kernel, `nvidia-prime` on hybrid laptops, and Wayland suspend/resume set up), AMD, and Intel.
 *   **Wallpapers:** Cloned once on first install from [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` if the folder is empty.
 
 > [!NOTE]
 > **Noctalia settings:** `~/.config/noctalia/config.toml` is the source of truth. Changes made in the UI are written to `~/.local/state/noctalia/settings.toml` and override `config.toml`—copy anything you want to keep into `config.toml`, then delete `settings.toml`.
 
-## Packages & Modules
+## Modules
 
-<details>
-<summary><strong>Core</strong> — always installed</summary>
+Exact package lists live in [`modules.toml`](home/.chezmoidata/modules.toml).
 
-| Category | Packages |
+| Module | What it adds |
 | :--- | :--- |
-| **Compositor & Shell** | `umbriel-git`, `noctalia` |
-| **Terminal & Tools** | `kitty`, `starship`, `luciole`, `neovim`, `chezmoi`, `xdg-user-dirs` |
-| **Audio & Power** | `pipewire-alsa`, `pipewire-pulse`, `wireplumber`, `power-profiles-daemon` |
-| **Networking** | `networkmanager` |
-| **Capture, Fonts & GTK** | `wl-clipboard`, `gpu-screen-recorder`, `bibata-cursor-theme-bin`, `maplemono-ttf`, `noto-fonts`, `noto-fonts-emoji`, `adw-gtk-theme` |
-| **Security & Keyring** | `oo7` |
-| **Enabled Services** | `NetworkManager.service`, `power-profiles-daemon.service` |
-
-</details>
-
-<details>
-<summary><strong>GPU Drivers</strong> — auto-detected</summary>
-
-| Vendor | Packages | Multilib *(if enabled)* |
-| :--- | :--- | :--- |
-| **NVIDIA** *(GTX 16 / RTX 20+)* | `nvidia-open-dkms`, `nvidia-utils`, `libva-nvidia-driver`, `<kernel>-headers`, `nvidia-prime` *(hybrid)* | `lib32-nvidia-utils` |
-| **AMD** | `mesa`, `vulkan-radeon` | `lib32-mesa`, `lib32-vulkan-radeon` |
-| **Intel** | `mesa`, `vulkan-intel`, `intel-media-driver` | `lib32-mesa`, `lib32-vulkan-intel` |
-
-NVIDIA also enables `nvidia-suspend`, `nvidia-hibernate`, and `nvidia-resume` services and sets `NVreg_PreserveVideoMemoryAllocations=1` in `/etc/modprobe.d/nvidia-umbriel.conf`.
-
-</details>
-
-<details>
-<summary><strong>Optional Modules</strong> — prompted during init</summary>
-
-| Module | Packages |
-| :--- | :--- |
-| **`desktop`** | `zen-browser-bin`, `discord`, `obsidian`, `localsend`, `spotifast-bin`, `mpv`, `imv` |
-| **`gaming`** *(requires `[multilib]`)* | `steam`, `gale`, `epic-games-launcher-bin` |
-| **`dev`** | `zed`, `lazygit`, `git`, `openssh`, `t3code-nightly-bin` |
-| **`cli`** | `eza`, `zoxide`, `fzf`, `fd`, `ripgrep`, `yazi` |
-| **`system`** | `btop`, `systemctl-tui`, `netsonar-bin`, `efibootmgr`, `lact-git` |
-| **`rice`** | `fastfetch`, `catnap-git`, `weathr`, `rustormy-bin`, `cbonsai`, `terminal-rain-lightning`, `scope-tui`, `astroterm`, `asciinema` |
-
-</details>
+| **`core`** *(always on)* | Compositor and shell, terminal tools, audio, networking, fonts, GTK theme, keyring |
+| **GPU** *(auto-detected)* | NVIDIA, AMD and/or Intel drivers, plus 32-bit libraries when `[multilib]` is enabled |
+| **`desktop`** | Browser, chat, notes, media players |
+| **`gaming`** *(requires `[multilib]`)* | Steam and game launchers |
+| **`dev`** | Zed, git tooling, SSH |
+| **`cli`** | Modern replacements for `ls`, `cd`, `find`, `grep`, plus a file manager |
+| **`system`** | Monitoring, service and GPU control tools |
+| **`rice`** | fastfetch and terminal eye candy |
 
 ## Optional: CachyOS Repos & Kernel
 
