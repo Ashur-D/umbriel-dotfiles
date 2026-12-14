@@ -178,9 +178,6 @@ packages = [
 [launcher]
 # Utility apps hidden from the application launcher.
 hidden_apps = [
-    "bssh",
-    "bvnc",
-    "avahi-discover",
     "wiremix",
     "cmake-gui",
     "org.gnupg.pinentry-qt",
