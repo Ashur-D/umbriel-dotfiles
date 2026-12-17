@@ -26,7 +26,7 @@ jobs:
             data: '{"enabled": ["gaming", "cli"], "hasNvidia": false, "nvidiaOnly": false, "hasAmd": true, "hasIntel": false, "primaryOutput": "HDMI-A-1", "primaryMode": ""}'
     steps:
       - run: pacman -Syu --noconfirm --needed chezmoi shellcheck python luajit git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: .github/scripts/render-check.sh '${{ matrix.data }}'
 
   packages:
@@ -38,7 +38,7 @@ jobs:
           grep -q '^\[multilib\]' /etc/pacman.conf \
             || printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
           pacman -Syu --noconfirm --needed python
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: .github/scripts/check-packages.py
 
   e2e:
@@ -46,5 +46,5 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: .github/scripts/e2e-packages.sh "$GITHUB_WORKSPACE"
