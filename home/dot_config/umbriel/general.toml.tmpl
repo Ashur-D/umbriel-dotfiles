@@ -9,8 +9,8 @@ focus_on_activate = false
 honor_restored_maximize = false
 
 [environment]
-XCURSOR_SIZE = "24"
-XCURSOR_THEME = "Bibata-Modern-Classic"
+XCURSOR_SIZE = "{{ .cursor.size }}"
+XCURSOR_THEME = {{ .cursor.theme | quote }}
 GDK_BACKEND = "wayland,x11,*"
 GDK_SCALE = "1"
 QT_QPA_PLATFORM = "wayland;xcb"

@@ -3,7 +3,8 @@
 #   1. Hides utility apps from the application launcher (and prunes stale overrides).
 #   2. Enables and starts systemd services declared by the selected modules
 #      (exits quickly when already running; retries any that failed before).
-#   3. Enables and starts `systemctl --user` services declared by the modules.
+#   3. Enables and starts `systemctl --user` services declared by the modules,
+#      and sets the GTK cursor theme (GTK apps ignore umbriel's cursor config).
 #   4. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
 set -uo pipefail
 
@@ -147,6 +148,15 @@ if [ ${#user_services[@]} -gt 0 ]; then
     else
         warn "No systemd user session; skipping user services (${user_services[*]}). They'll be enabled on the next 'chezmoi apply'."
     fi
+fi
+
+# GTK apps read the cursor from gsettings, not from the compositor.
+if command -v gsettings >/dev/null 2>&1; then
+    gs=org.gnome.desktop.interface
+    [ "$(gsettings get $gs cursor-theme 2>/dev/null)" = "'{{ .cursor.theme }}'" ] ||
+        gsettings set $gs cursor-theme {{ .cursor.theme | quote }} 2>/dev/null || warn "failed to set GTK cursor theme"
+    [ "$(gsettings get $gs cursor-size 2>/dev/null)" = "{{ .cursor.size }}" ] ||
+        gsettings set $gs cursor-size {{ .cursor.size }} 2>/dev/null || warn "failed to set GTK cursor size"
 fi
 {{- if .hasNvidia }}
 
