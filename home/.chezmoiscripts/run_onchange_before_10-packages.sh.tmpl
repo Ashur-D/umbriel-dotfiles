@@ -27,12 +27,7 @@ echo ":: Starting package installation. Log: $LOG_FILE"
 # --- 0. Preflight: [multilib] is required by some modules -------------------
 {{- $multilib := list }}
 {{- range (concat (list "core") .enabled | uniq) }}
-{{-   if hasKey $.modules . }}
-{{-     $m := index $.modules . }}
-{{-     if and (hasKey $m "requires_multilib") $m.requires_multilib }}
-{{-       $multilib = concat $multilib (list .) }}
-{{-     end }}
-{{-   end }}
+{{-   if get (index $.modules . | default dict) "requires_multilib" }}{{ $multilib = append $multilib . }}{{ end }}
 {{- end }}
 {{- if $multilib }}
 if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
@@ -65,10 +60,9 @@ fi
 {{- end }}
 META_GROUP="umbriel-dotfiles"
 declare -A META=()
-{{- range (concat (list "core") .enabled | uniq) }}
-{{-   if hasKey $.modules . }}
-{{-     $m := index $.modules . }}
-META[{{ . | quote }}]="{{ if hasKey $m "packages" }}{{ join " " $m.packages }}{{ end }}"
+{{- range $name := concat (list "core") .enabled | uniq }}
+{{-   with index $.modules $name }}
+META[{{ $name | quote }}]="{{ get . "packages" | default list | join " " }}"
 {{-   end }}
 {{- end }}
 {{- $gpu_pkgs := list }}
@@ -116,8 +110,7 @@ mapfile -t PKGS < <(for list in "${META[@]}"; do tr ' ' '\n' <<<"$list"; done | 
 # anything the user declined to remove last time.
 PENDING_FILE="$LOG_DIR/pending-orphans"
 mapfile -t OLD_METAS < <(pacman -Qgq "$META_GROUP" 2>/dev/null || true)
-CANDIDATES=()
-{
+mapfile -t CANDIDATES < <({
     if [ ${#OLD_METAS[@]} -gt 0 ]; then
         # `Depends On` wraps onto indented lines when it's long.
         LC_ALL=C pacman -Qi "${OLD_METAS[@]}" | awk '
@@ -125,10 +118,8 @@ CANDIDATES=()
             cap && /^ /   { print; next }
                           { cap = 0 }'
     fi
-    [ -f "$PENDING_FILE" ] && cat "$PENDING_FILE"
-} > "$LOG_DIR/.candidates" || true
-mapfile -t CANDIDATES < <(tr -s ' ' '\n' < "$LOG_DIR/.candidates" | sed '/^$/d; /^None$/d' | sort -u)
-rm -f "$LOG_DIR/.candidates"
+    cat "$PENDING_FILE" 2>/dev/null
+} | tr -s ' ' '\n' | sed '/^$/d; /^None$/d' | sort -u)
 
 # --- 3. Install packages, then the meta-packages that own them --------------
 echo ":: Installing packages..."
