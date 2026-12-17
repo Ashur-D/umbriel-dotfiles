@@ -3,7 +3,7 @@
 #   1. Hides utility apps from the application launcher (and prunes stale overrides).
 #   2. Enables systemd services declared by the selected modules (exits quickly
 #      when already enabled; retries any service that failed previously).
-#   3. Configures NVIDIA Wayland suspend/resume when NVIDIA is enabled.
+#   3. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -97,7 +97,7 @@ if [ ${#pending[@]} -gt 0 ]; then
 fi
 {{- if .hasNvidia }}
 
-# --- 3. NVIDIA suspend/resume & VRAM preservation (Wayland) -----------------
+# --- 3. NVIDIA suspend/resume (Wayland) ------------------------------------
 # Sleep hooks must use `enable` (NOT `--now`) so they only run on suspend/resume.
 for svc in {{ range .gpu.nvidia.sleep_services }}{{ . | quote }} {{ end }}; do
     if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
@@ -107,14 +107,13 @@ for svc in {{ range .gpu.nvidia.sleep_services }}{{ . | quote }} {{ end }}; do
         fi
     fi
 done
-
-MODPROBE_CONF="/etc/modprobe.d/nvidia-umbriel.conf"
-MODPROBE_WANT="options nvidia NVreg_PreserveVideoMemoryAllocations=1"
-if [ ! -f "$MODPROBE_CONF" ] || [ "$(cat "$MODPROBE_CONF")" != "$MODPROBE_WANT" ]; then
-    printf '%s\n' "$MODPROBE_WANT" | sudo tee "$MODPROBE_CONF" >/dev/null \
-        || warn "failed to write $MODPROBE_CONF"
-fi
 {{- end }}
+
+# Older versions wrote NVreg_PreserveVideoMemoryAllocations=1 here; the driver
+# now defaults to it, so remove the leftover file.
+if [ -f /etc/modprobe.d/nvidia-umbriel.conf ]; then
+    sudo rm -f /etc/modprobe.d/nvidia-umbriel.conf || warn "failed to remove /etc/modprobe.d/nvidia-umbriel.conf"
+fi
 
 if [ ${#failed[@]} -gt 0 ]; then
     warn "Could not enable: ${failed[*]} (will retry on the next 'chezmoi apply')"
