@@ -206,6 +206,18 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
             failed+=(greetd.service)
         fi
     fi
+    # Let Noctalia sync wallpaper + palette to the login screen without a
+    # password prompt. The greeter's own managed Polkit rule allows only its
+    # appearance-sync helper, only for this user, only from an active local session.
+    if ! grep -qF ': enabled' < <(noctalia-greeter passwordless-sync status "$USER" 2>/dev/null); then
+        sudo noctalia-greeter passwordless-sync enable "$USER" >/dev/null \
+            || warn "failed to enable passwordless greeter sync"
+    fi
+    # Auto-sync only fires on changes, so sync once now if Noctalia is running
+    # (fresh installs get their first sync from noctalia-templates-once).
+    if noctalia msg config-get theme.source >/dev/null 2>&1; then
+        noctalia msg greeter-sync >/dev/null 2>&1 || warn "greeter sync failed; try Settings → Lock Screen → Sync Now"
+    fi
 fi
 
 # Older versions started umbriel from ~/.bash_profile on tty1. With a login

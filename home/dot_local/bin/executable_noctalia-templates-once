@@ -2,7 +2,8 @@
 # Started by umbriel's autostart. On its very first run Noctalia can't render
 # community templates (starship, neovim, zed, ...) because they aren't
 # downloaded yet; it caches them but doesn't re-apply. This waits until every
-# configured community template is cached, applies templates once, and leaves
+# configured community template is cached, applies templates once, syncs the
+# login screen (Noctalia Greeter) to the new palette and wallpaper, and leaves
 # a marker so later logins skip it. Offline? It gives up and retries next login.
 set -u
 
@@ -25,5 +26,7 @@ for _ in $(seq 90); do
     if noctalia msg templates-apply >/dev/null 2>&1; then
         mkdir -p "${marker%/*}" && touch "$marker"
     fi
+    # Afterwards [shell.greeter_sync].auto_sync keeps it in sync on changes.
+    command -v noctalia-greeter >/dev/null 2>&1 && noctalia msg greeter-sync >/dev/null 2>&1
     exit 0
 done
