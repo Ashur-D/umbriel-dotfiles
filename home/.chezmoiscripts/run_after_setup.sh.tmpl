@@ -3,7 +3,8 @@
 #   1. Hides utility apps from the application launcher (and prunes stale overrides).
 #   2. Enables and starts systemd services declared by the selected modules
 #      (exits quickly when already running; retries any that failed before).
-#   3. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
+#   3. Enables and starts `systemctl --user` services declared by the modules.
+#   4. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -107,9 +108,49 @@ if [ ${#pending[@]} -gt 0 ]; then
         fi
     done
 fi
+
+# --- 3. User services --------------------------------------------------------
+{{- $user_services := list }}
+{{- range (concat (list "core") .enabled | uniq) }}
+{{-   if hasKey $.modules . }}
+{{-     $m := index $.modules . }}
+{{-     if hasKey $m "user_services" }}
+{{-       $user_services = concat $user_services $m.user_services }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+user_services=(
+{{- range ($user_services | uniq) }}
+    {{ . | quote }}
+{{- end }}
+)
+if [ ${#user_services[@]} -gt 0 ]; then
+    if systemctl --user show-environment >/dev/null 2>&1; then # user manager reachable
+        for svc in "${user_services[@]}"; do
+            # oo7 and gnome-keyring both provide org.freedesktop.secrets; never
+            # start a second one next to an existing keyring.
+            if [ "$svc" = oo7-daemon.service ] && {
+                systemctl --user is-enabled --quiet gnome-keyring-daemon.socket 2>/dev/null ||
+                systemctl --user is-active --quiet gnome-keyring-daemon.service 2>/dev/null
+            }; then
+                systemctl --user is-enabled --quiet "$svc" 2>/dev/null ||
+                    warn "gnome-keyring is in use; not enabling $svc (they'd conflict)."
+                continue
+            fi
+            if ! systemctl --user is-enabled --quiet "$svc" 2>/dev/null || ! systemctl --user is-active --quiet "$svc" 2>/dev/null; then
+                if ! systemctl --user enable --now "$svc"; then
+                    warn "failed to enable/start user service $svc"
+                    failed+=("$svc")
+                fi
+            fi
+        done
+    else
+        warn "No systemd user session; skipping user services (${user_services[*]}). They'll be enabled on the next 'chezmoi apply'."
+    fi
+fi
 {{- if .hasNvidia }}
 
-# --- 3. NVIDIA suspend/resume (Wayland) ------------------------------------
+# --- 4. NVIDIA suspend/resume (Wayland) ------------------------------------
 # Sleep hooks must use `enable` (NOT `--now`) so they only run on suspend/resume.
 for svc in {{ range .gpu.nvidia.sleep_services }}{{ . | quote }} {{ end }}; do
     if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
