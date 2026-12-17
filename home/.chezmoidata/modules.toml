@@ -35,6 +35,8 @@ packages = [
     # Compositor & Desktop Shell
     "umbriel",
     "noctalia",
+    "xdg-desktop-portal-gtk",  # portal fallback in umbriel-portals.conf (settings, file chooser)
+    "sound-theme-freedesktop", # Noctalia notification sounds
 
     # Terminal, Shell & Tools
     "kitty",
