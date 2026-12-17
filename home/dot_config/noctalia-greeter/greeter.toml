@@ -12,6 +12,14 @@
 [session]
 default = "Umbriel"
 
+[appearance]
+hide_logo = true
+power_buttons_position = "hidden"
+password_style = "default" # dots
+
+[clock]
+enabled = false
+
 # Same cursor as the desktop; keep in sync with [cursor] in modules.toml.
 [cursor]
 theme = "Bibata-Modern-Classic"
