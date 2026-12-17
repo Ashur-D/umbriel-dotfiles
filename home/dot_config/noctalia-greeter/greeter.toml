@@ -1,0 +1,21 @@
+# Noctalia Greeter (login screen). `chezmoi apply` copies this file to
+# /var/lib/noctalia-greeter/greeter.toml, the only place the greeter reads.
+# All options: https://docs.noctalia.dev/greeter/configuration/
+#
+# Don't set the color scheme, palette, theme mode, font or wallpaper path here:
+# they'd override Noctalia's auto-sync and the login screen would stop
+# following your wallpaper.
+#
+# Avatar: install `accountsservice` and enable `accounts-daemon.service`
+# (both commented out in modules.toml), then pick a picture in Noctalia.
+
+[session]
+default = "Umbriel"
+
+# Same cursor as the desktop; keep in sync with [cursor] in modules.toml.
+[cursor]
+theme = "Bibata-Modern-Classic"
+size = 24
+
+[pointer]
+accel_profile = "flat"
