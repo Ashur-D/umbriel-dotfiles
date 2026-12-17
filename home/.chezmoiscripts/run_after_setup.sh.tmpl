@@ -49,14 +49,7 @@ fi
 # --- 2. Systemd services ----------------------------------------------------
 {{- $services := list }}
 {{- range (concat (list "core") .enabled | uniq) }}
-{{-   if hasKey $.modules . }}
-{{-     $m := index $.modules . }}
-{{-     if hasKey $m "services" }}
-{{-       range $m.services }}
-{{-         $services = concat $services (list .) }}
-{{-       end }}
-{{-     end }}
-{{-   end }}
+{{-   $services = concat $services (get (index $.modules . | default dict) "services" | default list) }}
 {{- end }}
 services=(
 {{- range ($services | uniq) }}
@@ -114,12 +107,7 @@ fi
 # --- 3. User services --------------------------------------------------------
 {{- $user_services := list }}
 {{- range (concat (list "core") .enabled | uniq) }}
-{{-   if hasKey $.modules . }}
-{{-     $m := index $.modules . }}
-{{-     if hasKey $m "user_services" }}
-{{-       $user_services = concat $user_services $m.user_services }}
-{{-     end }}
-{{-   end }}
+{{-   $user_services = concat $user_services (get (index $.modules . | default dict) "user_services" | default list) }}
 {{- end }}
 user_services=(
 {{- range ($user_services | uniq) }}
