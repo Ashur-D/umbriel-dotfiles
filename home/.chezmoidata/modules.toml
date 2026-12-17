@@ -196,8 +196,6 @@ size = 24
 [launcher]
 # Utility apps hidden from the application launcher.
 hidden_apps = [
-    "wiremix",
-    "cmake-gui",
     "org.gnupg.pinentry-qt",
     "qv4l2",
     "qvidcap",
