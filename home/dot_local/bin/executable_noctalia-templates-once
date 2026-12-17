@@ -1,0 +1,29 @@
+#!/bin/bash
+# Started by umbriel's autostart. On its very first run Noctalia can't render
+# community templates (starship, neovim, zed, ...) because they aren't
+# downloaded yet; it caches them but doesn't re-apply. This waits until every
+# configured community template is cached, applies templates once, and leaves
+# a marker so later logins skip it. Offline? It gives up and retries next login.
+set -u
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}"
+marker="$state/umbriel/noctalia-templates-applied"
+cache="$state/noctalia/community-templates"
+[ -e "$marker" ] && exit 0
+
+for _ in $(seq 90); do
+    sleep 2
+    # Noctalia answers and reports its configured community templates.
+    ids=$(noctalia msg config-get theme.templates.community_ids 2>/dev/null) || continue
+    mapfile -t ids < <(grep -o "'[^']*'" <<<"$ids" | tr -d "'")
+    ready=1
+    for id in "${ids[@]}"; do
+        [ -f "$cache/$id/README.md" ] || ready=0
+    done
+    [ "$ready" -eq 1 ] || continue
+    sleep 2 # let any download in progress finish
+    if noctalia msg templates-apply >/dev/null 2>&1; then
+        mkdir -p "${marker%/*}" && touch "$marker"
+    fi
+    exit 0
+done
