@@ -11,13 +11,8 @@ focus_on_activate = false
 honor_restored_maximize = false
 
 [environment]
-XCURSOR_SIZE = "{{ .cursor.size }}"
-XCURSOR_THEME = {{ .cursor.theme | quote }}
-GDK_BACKEND = "wayland,x11,*"
-GDK_SCALE = "1"
-QT_QPA_PLATFORM = "wayland;xcb"
-SDL_VIDEODRIVER = "wayland"
-MOZ_ENABLE_WAYLAND = "1"
+# GTK, Qt 6, SDL 3 and Firefox pick Wayland on their own; umbriel sets
+# XCURSOR_* from [input.cursor]. Older Electron apps (Discord, Obsidian) still need:
 ELECTRON_OZONE_PLATFORM_HINT = "auto"
 {{- if .nvidiaOnly }}
 # Rendered only when Nvidia is the sole GPU (not hybrid laptops)

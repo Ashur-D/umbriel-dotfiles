@@ -183,8 +183,8 @@ packages = [
 ]
 
 # ----------------------------------------------------------------------------
-# Cursor (used by umbriel, XCURSOR_* and GTK's gsettings; also set by hand in
-# dot_config/noctalia-greeter/greeter.toml for the login screen)
+# Cursor: umbriel's input.toml (umbriel also exports XCURSOR_* from it) and
+# GTK's gsettings. Also set by hand in dot_config/noctalia-greeter/greeter.toml.
 # ----------------------------------------------------------------------------
 [cursor]
 theme = "Bibata-Modern-Classic" # from bibata-cursor-theme-bin
