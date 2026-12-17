@@ -2,7 +2,7 @@
 [[ $- != *i* ]] && return
 
 ###------------------- Shell Options & History -------------------###
-shopt -s histappend checkwinsize
+shopt -s histappend
 export HISTCONTROL="ignoreboth:erasedups"
 
 ###------------------- Editor used by CLI -----------------------###
