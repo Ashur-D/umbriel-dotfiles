@@ -1,0 +1,46 @@
+# Base preferences. Luciole never writes this file; its Settings window saves
+# changes (resized columns, toggles) to settings.toml, which overrides this one.
+schema_version = 1
+
+[browser]
+always_show_tab_bar = false
+background_opacity = 0.7
+chooser_hidden_last = true
+chooser_show_hidden = true
+chooser_show_preview = true
+corner_radius_scale = 2.0
+hidden_last = true
+operations_button = "never"
+remember_recent = false
+show_hidden = true
+show_network = false
+show_new_folder_button = false
+show_recent = false
+show_sidebar_button = false
+show_sort_button = false
+show_view_switch = false
+
+# Luciole's defaults; uncomment to change.
+# directories_first = true
+# group_by = "none"
+# show_drives = true
+# show_parent_button = true
+# show_preview = true
+# show_sidebar = true
+# sort_by = "name"
+# sort_descending = false
+# view_mode = "list"
+
+# Sizes in pixels (name_column_width = 0 means automatic).
+# sidebar_width = 200
+# preview_width = 360
+# name_column_width = 314
+# type_column_width = 152
+# size_column_width = 118
+# modified_column_width = 156
+# accessed_column_width = 156
+# created_column_width = 156
+# owner_column_width = 128
+# group_column_width = 128
+# permissions_column_width = 112
+# location_column_width = 260
