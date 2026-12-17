@@ -33,7 +33,7 @@ primaryMode = ""
 [modules.core]
 packages = [
     # Compositor & Desktop Shell
-    "umbriel-git",
+    "umbriel",
     "noctalia",
 
     # Terminal, Shell & Tools
