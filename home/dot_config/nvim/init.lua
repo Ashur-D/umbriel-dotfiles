@@ -2,7 +2,6 @@
 -- Options
 -- ============================================================================
 vim.opt.number = true
-vim.opt.relativenumber = false
 vim.opt.cursorline = true
 vim.opt.signcolumn = "yes"
 vim.opt.termguicolors = true
