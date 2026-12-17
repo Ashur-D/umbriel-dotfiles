@@ -37,6 +37,7 @@ packages = [
     "umbriel",
     "noctalia",
     "noctalia-greeter",        # login screen; pulls in greetd (set up in run_after_setup)
+    # "accountsservice",       # user avatar on the login screen (also enable accounts-daemon.service below)
     "xdg-desktop-portal-gtk",  # portal fallback in umbriel-portals.conf (settings, file chooser)
     "sound-theme-freedesktop", # Noctalia notification sounds
 
@@ -73,6 +74,7 @@ packages = [
 services = [
     "NetworkManager.service",
     "power-profiles-daemon.service",
+    # "accounts-daemon.service", # from accountsservice: user avatar on the login screen
 ]
 user_services = [
     "oo7-daemon.service", # Secret Service; oo7 ships no D-Bus activation, so it must be enabled

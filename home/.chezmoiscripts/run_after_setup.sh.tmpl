@@ -206,6 +206,15 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
             failed+=(greetd.service)
         fi
     fi
+    # Install the greeter settings from the repo (~/.config/noctalia-greeter).
+    GREETER_SRC="$HOME/.config/noctalia-greeter/greeter.toml"
+    GREETER_DST=/var/lib/noctalia-greeter/greeter.toml
+    if [ -f "$GREETER_SRC" ] && [ "$(cat "$GREETER_SRC")" != "$(sudo cat "$GREETER_DST" 2>/dev/null)" ]; then
+        owner=$(sudo stat -c %U /var/lib/noctalia-greeter 2>/dev/null || echo greeter)
+        sudo install -m 0644 -o "$owner" -g "$owner" "$GREETER_SRC" "$GREETER_DST" \
+            && echo ":: Updated the login screen settings (shown at the next login screen)." \
+            || warn "failed to install $GREETER_DST"
+    fi
     # Let Noctalia sync wallpaper + palette to the login screen without a
     # password prompt. The greeter's own managed Polkit rule allows only its
     # appearance-sync helper, only for this user, only from an active local session.
