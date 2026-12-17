@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs on every `chezmoi apply`:
 #   1. Hides utility apps from the application launcher (and prunes stale overrides).
-#   2. Enables systemd services declared by the selected modules (exits quickly
-#      when already enabled; retries any service that failed previously).
+#   2. Enables and starts systemd services declared by the selected modules
+#      (exits quickly when already running; retries any that failed before).
 #   3. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
 set -uo pipefail
 
@@ -34,6 +34,9 @@ if [ ${#want[@]} -gt 0 ]; then
     for app in "${!want[@]}"; do
         target="$APP_DIR/$app.desktop"
         desired="$(printf '%s\n[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$MARKER" "$app")"
+        if [ -f "$target" ] && ! grep -qxF "$MARKER" "$target"; then
+            continue # the user's own override; leave it alone
+        fi
         if [ ! -f "$target" ] || [ "$(cat "$target")" != "$desired" ]; then
             printf '%s\n' "$desired" > "$target"
         fi
@@ -58,39 +61,48 @@ services=(
 {{- end }}
 )
 
-# NetworkManager conflicts with iwd / systemd-networkd. Never switch a running
-# network stack automatically: it could cut the connection mid-run.
-conflict=
+# NetworkManager conflicts with a standalone iwd or systemd-networkd. Never
+# switch a running network stack automatically: it could cut the connection.
+# iwd is fine when NetworkManager is configured to use it as its Wi-Fi backend.
+nm_uses_iwd=0
+if grep -Eq '^[[:space:]]*wifi\.backend[[:space:]]*=[[:space:]]*iwd' \
+    < <(cat /etc/NetworkManager/NetworkManager.conf /etc/NetworkManager/conf.d/*.conf 2>/dev/null); then
+    nm_uses_iwd=1
+fi
+conflicts=()
 for svc in iwd.service systemd-networkd.service; do
+    [ "$svc" = iwd.service ] && [ "$nm_uses_iwd" -eq 1 ] && continue
     if systemctl is-enabled --quiet "$svc" 2>/dev/null || systemctl is-active --quiet "$svc" 2>/dev/null; then
-        conflict=$svc
+        conflicts+=("$svc")
     fi
 done
 
 pending=()
 nm_skipped=0
 for svc in "${services[@]}"; do
-    if [ "$svc" = NetworkManager.service ] && [ -n "$conflict" ]; then
+    if [ "$svc" = NetworkManager.service ] && [ ${#conflicts[@]} -gt 0 ]; then
         if ! systemctl is-enabled --quiet "$svc" 2>/dev/null; then
             nm_skipped=1
         fi
         continue
     fi
-    if ! systemctl is-enabled --quiet "$svc" >/dev/null 2>&1; then
+    # Also retry units that are enabled but not running (e.g. failed to start).
+    if ! systemctl is-enabled --quiet "$svc" 2>/dev/null || ! systemctl is-active --quiet "$svc" 2>/dev/null; then
         pending+=("$svc")
     fi
 done
 
 if [ "$nm_skipped" -eq 1 ]; then
-    warn "$conflict is enabled/active and conflicts with NetworkManager; skipping NetworkManager."
-    warn "To switch: sudo systemctl disable --now iwd systemd-networkd && sudo systemctl enable --now NetworkManager"
+    warn "${conflicts[*]} enabled/active and conflicts with NetworkManager; skipping NetworkManager."
+    warn "To switch: sudo systemctl disable --now ${conflicts[*]} && sudo systemctl enable --now NetworkManager"
+    warn "(To keep iwd as NetworkManager's Wi-Fi backend, set wifi.backend=iwd in /etc/NetworkManager/conf.d/.)"
 fi
 
 failed=()
 if [ ${#pending[@]} -gt 0 ]; then
     for svc in "${pending[@]}"; do
         if ! sudo systemctl enable --now "$svc"; then
-            warn "failed to enable $svc"
+            warn "failed to enable/start $svc"
             failed+=("$svc")
         fi
     done
@@ -116,6 +128,6 @@ if [ -f /etc/modprobe.d/nvidia-umbriel.conf ]; then
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then
-    warn "Could not enable: ${failed[*]} (will retry on the next 'chezmoi apply')"
+    warn "Could not enable/start: ${failed[*]} (will retry on the next 'chezmoi apply')"
     exit 1
 fi
