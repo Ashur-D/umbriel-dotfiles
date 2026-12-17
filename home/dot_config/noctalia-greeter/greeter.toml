@@ -14,7 +14,6 @@ default = "Umbriel"
 
 [appearance]
 hide_logo = true
-power_buttons_position = "hidden"
 password_style = "default" # dots
 
 [clock]
