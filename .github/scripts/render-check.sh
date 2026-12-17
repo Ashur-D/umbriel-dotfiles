@@ -22,7 +22,7 @@ cd "$work/out"
 fail=0
 
 echo "::group::Shell"
-for f in .chezmoiscripts/*.sh .bashrc .bash_profile; do
+for f in .chezmoiscripts/*.sh .bashrc .local/bin/*; do
     bash -n "$f" || fail=1
     # SC1090/SC1091: sourcing files that only exist on the real machine.
     shellcheck --shell=bash --severity=warning --exclude=SC1090,SC1091 "$f" || fail=1

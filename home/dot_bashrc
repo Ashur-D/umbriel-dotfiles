@@ -48,8 +48,8 @@ command -v zoxide &>/dev/null && eval "$(zoxide init bash)"
 command -v fzf &>/dev/null && eval "$(fzf --bash 2>/dev/null || fzf --key-bindings --completion 2>/dev/null)"
 
 ###------------------- umbriel -----------------------###
-# tty1 autostart lives in ~/.bash_profile. This alias used to be named `umbriel`,
-# which shadowed the real `umbriel` CLI (msg / windows / config validate).
+# Login goes through the Noctalia Greeter; `ustart` starts umbriel by hand from
+# a TTY. (Not named `umbriel`: that would shadow the real `umbriel` CLI.)
 alias ustart='start-umbriel'
 
 ###------------------- pi helper -----------------------###

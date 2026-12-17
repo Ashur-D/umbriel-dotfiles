@@ -6,6 +6,7 @@
 #   3. Enables and starts `systemctl --user` services declared by the modules,
 #      and sets the GTK cursor theme (GTK apps ignore umbriel's cursor config).
 #   4. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
+#   5. Sets up the Noctalia Greeter login screen (greetd), active from next boot.
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -176,6 +177,44 @@ done
 # now defaults to it, so remove the leftover file.
 if [ -f /etc/modprobe.d/nvidia-umbriel.conf ]; then
     sudo rm -f /etc/modprobe.d/nvidia-umbriel.conf || warn "failed to remove /etc/modprobe.d/nvidia-umbriel.conf"
+fi
+
+# --- 5. Login screen: Noctalia Greeter on greetd -----------------------------
+GREETD_CONF=/etc/greetd/config.toml
+GREETER_CMD=/usr/bin/noctalia-greeter-session
+if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
+    # Point greetd's default session at the greeter (the package default is agreety).
+    if ! grep -qxF "command = \"$GREETER_CMD\"" "$GREETD_CONF"; then
+        sudo sed -i "/^\[default_session\]/,/^\[/ s|^command = .*|command = \"$GREETER_CMD\"|" "$GREETD_CONF" \
+            || warn "failed to update $GREETD_CONF"
+    fi
+    # One-time greeter state (greeter.toml / sync.toml), owned by the greeter user.
+    if ! sudo test -f /var/lib/noctalia-greeter/greeter.toml; then
+        sudo noctalia-greeter-apply-appearance --setup-system >/dev/null || warn "noctalia-greeter --setup-system failed"
+    fi
+    # Enable only (no --now): starting greetd now would take tty1 from the
+    # running session. Never replace another display manager automatically.
+    if ! systemctl is-enabled --quiet greetd.service 2>/dev/null; then
+        dm=$(basename "$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)" 2>/dev/null)
+        if [ -n "$dm" ] && [ "$dm" != greetd.service ]; then
+            warn "$dm is your display manager; not enabling greetd."
+            warn "To switch: sudo systemctl disable $dm, then run 'chezmoi apply' again."
+        elif sudo systemctl enable greetd.service; then
+            echo ":: greetd enabled: the Noctalia login screen appears after the next reboot."
+        else
+            warn "failed to enable greetd.service"
+            failed+=(greetd.service)
+        fi
+    fi
+fi
+
+# Older versions started umbriel from ~/.bash_profile on tty1. With a login
+# screen that's no longer wanted, so strip exactly that block (keeping anything
+# else in the file, e.g. lines other installers appended). Backup: .umbriel-bak
+if [ -f "$HOME/.bash_profile" ] && grep -qF '# Start the compositor on tty1.' "$HOME/.bash_profile"; then
+    cp -- "$HOME/.bash_profile" "$HOME/.bash_profile.umbriel-bak"
+    sed -i '/^# Start the compositor on tty1\./,/^fi$/d' "$HOME/.bash_profile"
+    echo ":: Removed the old tty1 autostart from ~/.bash_profile (backup: ~/.bash_profile.umbriel-bak)"
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then

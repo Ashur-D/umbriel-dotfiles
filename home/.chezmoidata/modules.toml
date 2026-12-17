@@ -36,6 +36,7 @@ packages = [
     # Compositor & Desktop Shell
     "umbriel",
     "noctalia",
+    "noctalia-greeter",        # login screen; pulls in greetd (set up in run_after_setup)
     "xdg-desktop-portal-gtk",  # portal fallback in umbriel-portals.conf (settings, file chooser)
     "sound-theme-freedesktop", # Noctalia notification sounds
 
