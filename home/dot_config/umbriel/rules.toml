@@ -81,7 +81,7 @@ default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
 match.app_id = '^dev\.noctalia\.Noctalia$'
-default_floating_size_px = { width = 1280, height = 920 }
+default_floating_size = { width = 0.67, height = 0.85 } # ~1280x920 on 1080p, fits smaller screens
 
 [[window_rule]]
 match.app_id = ['luciole', '^kitty$']
