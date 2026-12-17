@@ -14,6 +14,7 @@ default = "Umbriel"
 
 [appearance]
 hide_logo = true
+scheme_selector_position = "hidden"
 password_style = "default" # dots
 
 [clock]
