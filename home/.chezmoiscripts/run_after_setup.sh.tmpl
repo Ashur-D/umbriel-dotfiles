@@ -188,6 +188,15 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
             && echo ":: Updated the login screen settings (shown at the next login screen)." \
             || warn "failed to install $GREETER_DST"
     fi
+    # Unlock oo7's login keyring with the greeter password; without this it stays
+    # locked and apps can't read saved logins (oo7 has no GUI unlock prompt).
+    # Skipped where gnome-keyring provides the secret service instead.
+    PAM_GREETD=/etc/pam.d/greetd
+    if [ -f /usr/lib/security/pam_oo7.so ] && ! command -v gnome-keyring-daemon >/dev/null 2>&1 &&
+        [ -f "$PAM_GREETD" ] && ! grep -q pam_oo7.so "$PAM_GREETD"; then
+        printf '%s\n' 'auth       optional     pam_oo7.so' 'session    optional     pam_oo7.so auto_start' |
+            sudo tee -a "$PAM_GREETD" >/dev/null || warn "failed to add pam_oo7 to $PAM_GREETD"
+    fi
     # Let Noctalia sync wallpaper + palette to the login screen without a
     # password prompt. The greeter's own managed Polkit rule allows only its
     # appearance-sync helper, only for this user, only from an active local session.
