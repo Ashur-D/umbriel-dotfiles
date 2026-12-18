@@ -57,32 +57,8 @@ services=(
 {{- end }}
 )
 
-# NetworkManager conflicts with a standalone iwd or systemd-networkd. Never
-# switch a running network stack automatically: it could cut the connection.
-# iwd is fine when NetworkManager is configured to use it as its Wi-Fi backend.
-nm_uses_iwd=0
-if grep -Eq '^[[:space:]]*wifi\.backend[[:space:]]*=[[:space:]]*iwd' \
-    < <(cat /etc/NetworkManager/NetworkManager.conf /etc/NetworkManager/conf.d/*.conf 2>/dev/null); then
-    nm_uses_iwd=1
-fi
-conflicts=()
-for svc in iwd.service systemd-networkd.service; do
-    [ "$svc" = iwd.service ] && [ "$nm_uses_iwd" -eq 1 ] && continue
-    if systemctl is-enabled --quiet "$svc" 2>/dev/null || systemctl is-active --quiet "$svc" 2>/dev/null; then
-        conflicts+=("$svc")
-    fi
-done
-
 failed=()
 for svc in "${services[@]}"; do
-    if [ "$svc" = NetworkManager.service ] && [ ${#conflicts[@]} -gt 0 ]; then
-        if ! systemctl is-enabled --quiet "$svc" 2>/dev/null; then
-            warn "${conflicts[*]} enabled/active and conflicts with NetworkManager; skipping NetworkManager."
-            warn "To switch: sudo systemctl disable --now ${conflicts[*]} && sudo systemctl enable --now NetworkManager"
-            warn "(To keep iwd as NetworkManager's Wi-Fi backend, set wifi.backend=iwd in /etc/NetworkManager/conf.d/.)"
-        fi
-        continue
-    fi
     # Also retry units that are enabled but not running (e.g. failed to start).
     if ! systemctl is-enabled --quiet "$svc" 2>/dev/null || ! systemctl is-active --quiet "$svc" 2>/dev/null; then
         sudo systemctl enable --now "$svc" || { warn "failed to enable/start $svc"; failed+=("$svc"); }

@@ -54,7 +54,7 @@ Each module is installed as a meta-package (`umbriel-dotfiles-<name>`), so disab
 
 ## Good to Know
 
-*   **Networking:** Enables `NetworkManager`, but skips switching if `iwd` or `systemd-networkd` is already active so your connection won't drop.
+*   **Networking:** Enables `NetworkManager`.
 *   **GPUs:** Auto-detects NVIDIA (open drivers for GTX 16 / RTX 20+, with headers for every installed kernel, `nvidia-prime` on hybrid laptops, and Wayland suspend/resume set up), AMD, and Intel.
 *   **Login:** Sets up the [Noctalia Greeter](https://github.com/noctalia-dev/noctalia-greeter) on `greetd`, active from the next reboot. It won't replace a display manager you already use (it warns instead).
 *   **Wallpapers:** Cloned once on first install from [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` if the folder is empty.
