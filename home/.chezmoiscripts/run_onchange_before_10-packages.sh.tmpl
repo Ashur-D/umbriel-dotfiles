@@ -189,10 +189,8 @@ if [ ${#ORPHANS[@]} -gt 0 ]; then
     fi
 fi
 
-# --- 6. User directories, wallpapers & first-boot placeholders --------------
+# --- 6. User directories & wallpapers ---------------------------------------
 xdg-user-dirs-update
-mkdir -p "$HOME/.config/kitty/themes"
-[ -e "$HOME/.config/kitty/themes/noctalia.conf" ] || : > "$HOME/.config/kitty/themes/noctalia.conf"
 
 WALL_DIR="$HOME/Pictures/wallpapers"
 if [ ! -d "$WALL_DIR" ] || [ -z "$(ls -A "$WALL_DIR" 2>/dev/null)" ]; then
