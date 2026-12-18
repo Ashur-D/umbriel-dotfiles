@@ -48,3 +48,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: .github/scripts/e2e-packages.sh "$GITHUB_WORKSPACE"
+
+  e2e-setup:
+    name: e2e (setup and greeter scripts)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: .github/scripts/e2e-setup.sh "$GITHUB_WORKSPACE"

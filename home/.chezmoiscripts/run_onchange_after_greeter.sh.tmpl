@@ -1,0 +1,42 @@
+#!/bin/bash
+# Installs the login screen settings into /var/lib/noctalia-greeter (which only
+# root and the greeter can read) and lets greetd unlock the oo7 keyring.
+# Needs sudo, so chezmoi runs it only when this script or greeter.toml changes,
+# and again on the next apply if it failed.
+#   greeter.toml: {{ include "dot_config/noctalia-greeter/greeter.toml" | sha256sum }}
+#   user: {{ .chezmoi.username }}
+set -uo pipefail
+
+warn() { echo ":: WARNING: $*" >&2; ok=0; }
+ok=1
+
+# One-time state (--setup-system), the repo's greeter.toml, and passwordless
+# sync: Noctalia may then push wallpaper + palette to the login screen, via the
+# greeter's own Polkit rule (its appearance-sync helper only, this user only,
+# active local session only).
+GREETER_SRC="$HOME/.config/noctalia-greeter/greeter.toml"
+GREETER_DST=/var/lib/noctalia-greeter/greeter.toml
+sudo test -f "$GREETER_DST" || sudo noctalia-greeter-apply-appearance --setup-system >/dev/null ||
+    warn "noctalia-greeter --setup-system failed"
+owner=$(sudo stat -c %U /var/lib/noctalia-greeter 2>/dev/null || echo greeter)
+sudo install -m 0644 -o "$owner" -g "$owner" "$GREETER_SRC" "$GREETER_DST" ||
+    warn "failed to install $GREETER_DST"
+sudo noctalia-greeter passwordless-sync enable "$USER" >/dev/null ||
+    warn "failed to enable passwordless greeter sync"
+
+# Unlock oo7's login keyring with the greeter password; without this it stays
+# locked and apps can't read saved logins (oo7 has no GUI unlock prompt).
+PAM_GREETD=/etc/pam.d/greetd
+if [ -f /usr/lib/security/pam_oo7.so ] && [ -f "$PAM_GREETD" ] && ! grep -q pam_oo7.so "$PAM_GREETD"; then
+    printf '%s\n' 'auth       optional     pam_oo7.so' 'session    optional     pam_oo7.so auto_start' |
+        sudo tee -a "$PAM_GREETD" >/dev/null || warn "failed to add pam_oo7 to $PAM_GREETD"
+fi
+
+# Auto-sync only fires on changes, so sync once now if Noctalia is running
+# (fresh installs get their first sync from noctalia-templates-once).
+if noctalia msg config-get theme.source >/dev/null 2>&1; then
+    noctalia msg greeter-sync >/dev/null 2>&1 || echo ":: Greeter sync failed; try Settings → Lock Screen → Sync Now"
+fi
+
+[ "$ok" -eq 1 ] || { warn "login screen setup incomplete (will retry on the next 'chezmoi apply')"; exit 1; }
+echo ":: Updated the login screen settings (shown at the next login screen)."
