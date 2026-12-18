@@ -5,10 +5,10 @@
 #
 # Uses tiny repo-only test modules and a stub `yay` (no AUR), then checks:
 #   1. enabling modules installs packages + meta-packages, packages marked asdeps
-#   2. disabling a module non-interactively removes its meta-package but keeps
-#      the packages and remembers them as pending
-#   3. answering "n" keeps them pending
-#   4. answering "y" uninstalls them and clears pending
+#   2. disabling a module and answering "n" removes its meta-package but keeps
+#      the packages
+#   3. re-enabling it brings the meta-package back
+#   4. disabling it and answering "y" uninstalls the packages
 # A module with only services (no packages) and PKGEXT='.pkg.tar' in the
 # user's makepkg.conf are included on purpose: both used to break the script.
 set -euo pipefail
@@ -17,7 +17,6 @@ set -euo pipefail
 
 REPO="${1:-$PWD}"
 USER_NAME=e2e
-STATE="/home/$USER_NAME/.local/state/umbriel"
 fail=0
 
 pacman -Syu --noconfirm --needed chezmoi base-devel sudo util-linux >/dev/null
@@ -53,7 +52,6 @@ words() { tr '\n' ' ' | xargs; }
 metas()     { pacman -Qgq umbriel-dotfiles 2>/dev/null | sort | words; }
 installed() { for p in tree jq bc nano; do pacman -Q "$p" >/dev/null 2>&1 && echo "$p"; done | words; }
 asdeps()    { pacman -Qdq tree jq bc nano 2>/dev/null | sort | words; }
-pending()   { sort "$STATE/pending-orphans" 2>/dev/null | words; }
 
 check() { # name actual expected
     if [ "$2" = "$3" ]; then
@@ -70,26 +68,23 @@ echo "::endgroup::"
 check "metas"     "$(metas)"     "umbriel-dotfiles-core umbriel-dotfiles-extra umbriel-dotfiles-svc"
 check "installed" "$(installed)" "tree jq bc nano"
 check "asdeps"    "$(asdeps)"    "bc jq nano tree"
-check "pending"   "$(pending)"   ""
 
-echo "::group::2. disable extra + svc, non-interactive"
-render '[]'; run_noninteractive
+echo "::group::2. disable extra + svc, answer n"
+render '[]'; run_answer n
 echo "::endgroup::"
 check "metas"     "$(metas)"     "umbriel-dotfiles-core"
 check "installed" "$(installed)" "tree jq bc nano"
-check "pending"   "$(pending)"   "bc nano"
 
-echo "::group::3. re-run, answer n"
-run_answer n
+echo "::group::3. re-enable extra"
+render '["extra"]'; run_noninteractive
 echo "::endgroup::"
+check "metas"     "$(metas)"     "umbriel-dotfiles-core umbriel-dotfiles-extra"
 check "installed" "$(installed)" "tree jq bc nano"
-check "pending"   "$(pending)"   "bc nano"
 
-echo "::group::4. re-run, answer y"
-run_answer y
+echo "::group::4. disable extra, answer y"
+render '[]'; run_answer y
 echo "::endgroup::"
 check "installed" "$(installed)" "tree jq"
-check "pending"   "$(pending)"   ""
 check "metas"     "$(metas)"     "umbriel-dotfiles-core"
 
 exit "$fail"

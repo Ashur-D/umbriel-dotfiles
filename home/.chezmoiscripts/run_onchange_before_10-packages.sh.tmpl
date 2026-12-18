@@ -106,20 +106,16 @@ if [ ${#gpu[@]} -gt 0 ]; then META[gpu]="${gpu[*]}"; fi
 # Every package, deduplicated (a module may have no packages, hence the sed).
 mapfile -t PKGS < <(for list in "${META[@]}"; do tr ' ' '\n' <<<"$list"; done | sed '/^$/d' | sort -u)
 
-# Removal candidates: deps of the meta-packages from the previous run, plus
-# anything the user declined to remove last time.
-PENDING_FILE="$LOG_DIR/pending-orphans"
+# Removal candidates: deps of the meta-packages from the previous run.
 mapfile -t OLD_METAS < <(pacman -Qgq "$META_GROUP" 2>/dev/null || true)
-mapfile -t CANDIDATES < <({
-    if [ ${#OLD_METAS[@]} -gt 0 ]; then
-        # `Depends On` wraps onto indented lines when it's long.
-        LC_ALL=C pacman -Qi "${OLD_METAS[@]}" | awk '
-            /^Depends On/ { cap = 1; sub(/^Depends On *: */, ""); print; next }
-            cap && /^ /   { print; next }
-                          { cap = 0 }'
-    fi
-    cat "$PENDING_FILE" 2>/dev/null
-} | tr -s ' ' '\n' | sed '/^$/d; /^None$/d' | sort -u)
+CANDIDATES=()
+if [ ${#OLD_METAS[@]} -gt 0 ]; then
+    # `Depends On` wraps onto indented lines when it's long.
+    mapfile -t CANDIDATES < <(LC_ALL=C pacman -Qi "${OLD_METAS[@]}" | awk '
+        /^Depends On/ { cap = 1; sub(/^Depends On *: */, ""); print; next }
+        cap && /^ /   { print; next }
+                      { cap = 0 }' | tr -s ' ' '\n' | sed '/^$/d; /^None$/d' | sort -u)
+fi
 
 # --- 3. Install packages, then the meta-packages that own them --------------
 echo ":: Installing packages..."
@@ -171,7 +167,6 @@ ORPHANS=()
 if [ ${#CANDIDATES[@]} -gt 0 ]; then
     mapfile -t ORPHANS < <(comm -12 <(printf '%s\n' "${CANDIDATES[@]}") <(pacman -Qdtq 2>/dev/null | sort -u))
 fi
-rm -f "$PENDING_FILE"
 if [ ${#ORPHANS[@]} -gt 0 ]; then
     echo ":: No longer wanted by any module: ${ORPHANS[*]}"
     ans=n
@@ -183,8 +178,6 @@ if [ ${#ORPHANS[@]} -gt 0 ]; then
     if [[ $ans == [yY]* ]]; then
         sudo pacman -Rns --noconfirm "${ORPHANS[@]}"
     else
-        # Offered again on the next run of this script.
-        printf '%s\n' "${ORPHANS[@]}" > "$PENDING_FILE"
         echo ":: Kept. To remove later: sudo pacman -Rns ${ORPHANS[*]}"
     fi
 fi
