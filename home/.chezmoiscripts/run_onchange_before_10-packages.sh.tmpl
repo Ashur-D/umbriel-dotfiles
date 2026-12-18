@@ -28,6 +28,13 @@ echo ":: Starting package installation. Log: $LOG_FILE"
 # commented out. yay -Syu below syncs it.
 grep -q '^\[multilib\]' /etc/pacman.conf ||
     printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
+# The packages below build before chezmoi writes any files, so put the
+# makepkg settings in place now (skips *-debug packages).
+MAKEPKG_USER="${XDG_CONFIG_HOME:-$HOME/.config}/pacman/makepkg.conf"
+[ -f "$MAKEPKG_USER" ] || { mkdir -p "${MAKEPKG_USER%/*}" && cat > "$MAKEPKG_USER" <<'EOF'
+{{ include "dot_config/pacman/makepkg.conf" | trim }}
+EOF
+}
 # base-devel is also needed to build the meta-packages with makepkg.
 pacman -Q base-devel >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm base-devel
 if ! command -v yay >/dev/null 2>&1; then
