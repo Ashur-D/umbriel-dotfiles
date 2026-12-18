@@ -78,16 +78,6 @@ user_services=(
 if [ ${#user_services[@]} -gt 0 ]; then
     if systemctl --user show-environment >/dev/null 2>&1; then # user manager reachable
         for svc in "${user_services[@]}"; do
-            # oo7 and gnome-keyring both provide org.freedesktop.secrets; never
-            # start a second one next to an existing keyring.
-            if [ "$svc" = oo7-daemon.service ] && {
-                systemctl --user is-enabled --quiet gnome-keyring-daemon.socket 2>/dev/null ||
-                systemctl --user is-active --quiet gnome-keyring-daemon.service 2>/dev/null
-            }; then
-                systemctl --user is-enabled --quiet "$svc" 2>/dev/null ||
-                    warn "gnome-keyring is in use; not enabling $svc (they'd conflict)."
-                continue
-            fi
             if ! systemctl --user is-enabled --quiet "$svc" 2>/dev/null || ! systemctl --user is-active --quiet "$svc" 2>/dev/null; then
                 if ! systemctl --user enable --now "$svc"; then
                     warn "failed to enable/start user service $svc"
@@ -172,10 +162,8 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
     fi
     # Unlock oo7's login keyring with the greeter password; without this it stays
     # locked and apps can't read saved logins (oo7 has no GUI unlock prompt).
-    # Skipped where gnome-keyring provides the secret service instead.
     PAM_GREETD=/etc/pam.d/greetd
-    if [ -f /usr/lib/security/pam_oo7.so ] && ! command -v gnome-keyring-daemon >/dev/null 2>&1 &&
-        [ -f "$PAM_GREETD" ] && ! grep -q pam_oo7.so "$PAM_GREETD"; then
+    if [ -f /usr/lib/security/pam_oo7.so ] && [ -f "$PAM_GREETD" ] && ! grep -q pam_oo7.so "$PAM_GREETD"; then
         printf '%s\n' 'auth       optional     pam_oo7.so' 'session    optional     pam_oo7.so auto_start' |
             sudo tee -a "$PAM_GREETD" >/dev/null || warn "failed to add pam_oo7 to $PAM_GREETD"
     fi
