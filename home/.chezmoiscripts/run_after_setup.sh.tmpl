@@ -155,10 +155,6 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
         sudo sed -i "/^\[default_session\]/,/^\[/ s|^command = .*|command = \"$GREETER_CMD\"|" "$GREETD_CONF" \
             || warn "failed to update $GREETD_CONF"
     fi
-    # One-time greeter state (greeter.toml / sync.toml), owned by the greeter user.
-    if ! sudo test -f /var/lib/noctalia-greeter/greeter.toml; then
-        sudo noctalia-greeter-apply-appearance --setup-system >/dev/null || warn "noctalia-greeter --setup-system failed"
-    fi
     # Enable only (no --now): starting greetd now would take tty1 from the
     # running session. Never replace another display manager automatically.
     if ! systemctl is-enabled --quiet greetd.service 2>/dev/null; then
@@ -173,14 +169,30 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
             failed+=(greetd.service)
         fi
     fi
-    # Install the greeter settings from the repo (~/.config/noctalia-greeter).
+    # Greeter state lives in /var/lib/noctalia-greeter, which only root and the
+    # greeter user can read. So remember what was installed and use sudo only when
+    # greeter.toml (or the user) changed, not on every apply. This covers the
+    # one-time state (--setup-system), the repo's greeter.toml, and passwordless
+    # sync: Noctalia may then push wallpaper + palette to the login screen, via
+    # the greeter's own Polkit rule (its appearance-sync helper only, this user
+    # only, active local session only).
     GREETER_SRC="$HOME/.config/noctalia-greeter/greeter.toml"
     GREETER_DST=/var/lib/noctalia-greeter/greeter.toml
-    if [ -f "$GREETER_SRC" ] && [ "$(cat "$GREETER_SRC")" != "$(sudo cat "$GREETER_DST" 2>/dev/null)" ]; then
+    GREETER_STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/umbriel/greeter-installed"
+    want="$(sha256sum < "$GREETER_SRC" 2>/dev/null) $USER"
+    if [ -f "$GREETER_SRC" ] && [ "$want" != "$(cat "$GREETER_STAMP" 2>/dev/null)" ]; then
+        ok=1
+        sudo test -f "$GREETER_DST" || sudo noctalia-greeter-apply-appearance --setup-system >/dev/null ||
+            { warn "noctalia-greeter --setup-system failed"; ok=0; }
         owner=$(sudo stat -c %U /var/lib/noctalia-greeter 2>/dev/null || echo greeter)
-        sudo install -m 0644 -o "$owner" -g "$owner" "$GREETER_SRC" "$GREETER_DST" \
-            && echo ":: Updated the login screen settings (shown at the next login screen)." \
-            || warn "failed to install $GREETER_DST"
+        sudo install -m 0644 -o "$owner" -g "$owner" "$GREETER_SRC" "$GREETER_DST" ||
+            { warn "failed to install $GREETER_DST"; ok=0; }
+        sudo noctalia-greeter passwordless-sync enable "$USER" >/dev/null ||
+            { warn "failed to enable passwordless greeter sync"; ok=0; }
+        if [ "$ok" -eq 1 ]; then
+            mkdir -p "${GREETER_STAMP%/*}" && printf '%s\n' "$want" > "$GREETER_STAMP"
+            echo ":: Updated the login screen settings (shown at the next login screen)."
+        fi
     fi
     # Unlock oo7's login keyring with the greeter password; without this it stays
     # locked and apps can't read saved logins (oo7 has no GUI unlock prompt).
@@ -190,13 +202,6 @@ if [ -x "$GREETER_CMD" ] && [ -f "$GREETD_CONF" ]; then
         [ -f "$PAM_GREETD" ] && ! grep -q pam_oo7.so "$PAM_GREETD"; then
         printf '%s\n' 'auth       optional     pam_oo7.so' 'session    optional     pam_oo7.so auto_start' |
             sudo tee -a "$PAM_GREETD" >/dev/null || warn "failed to add pam_oo7 to $PAM_GREETD"
-    fi
-    # Let Noctalia sync wallpaper + palette to the login screen without a
-    # password prompt. The greeter's own managed Polkit rule allows only its
-    # appearance-sync helper, only for this user, only from an active local session.
-    if ! grep -qF ': enabled' < <(noctalia-greeter passwordless-sync status "$USER" 2>/dev/null); then
-        sudo noctalia-greeter passwordless-sync enable "$USER" >/dev/null \
-            || warn "failed to enable passwordless greeter sync"
     fi
     # Auto-sync only fires on changes, so sync once now if Noctalia is running
     # (fresh installs get their first sync from noctalia-templates-once).
