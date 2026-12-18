@@ -36,9 +36,6 @@ chezmoi init --apply Ashur-D/umbriel-dotfiles
 
 `chezmoi init` auto-detects GPUs (NVIDIA, AMD, Intel) and your primary display, prompts for optional modules (`desktop`, `gaming`, `dev`, `cli`, `system`, `rice`), installs packages via `yay-bin`, enables services, and deploys configs.
 
-> [!IMPORTANT]
-> Enable `[multilib]` in `/etc/pacman.conf` before running `chezmoi init` if you plan to use the **`gaming`** module or 32-bit GPU libraries (`lib32-*`).
-
 ## Daily Usage
 
 ```bash
@@ -69,9 +66,9 @@ Exact package lists live in [`modules.toml`](home/.chezmoidata/modules.toml).
 | Module | What it adds |
 | :--- | :--- |
 | **`core`** *(always on)* | Compositor and shell, terminal tools, audio, networking, fonts, GTK theme, keyring |
-| **GPU** *(auto-detected)* | NVIDIA, AMD and/or Intel drivers, plus 32-bit libraries when `[multilib]` is enabled |
+| **GPU** *(auto-detected)* | NVIDIA, AMD and/or Intel drivers, plus 32-bit libraries (`[multilib]` is enabled automatically) |
 | **`desktop`** | Browser, chat, notes, media players |
-| **`gaming`** *(requires `[multilib]`)* | Steam and game launchers |
+| **`gaming`** | Steam and game launchers |
 | **`dev`** | Zed, git tooling, SSH |
 | **`cli`** | Modern replacements for `ls`, `cd`, `find`, `grep`, plus a file manager |
 | **`system`** | Monitoring, service and GPU control tools |

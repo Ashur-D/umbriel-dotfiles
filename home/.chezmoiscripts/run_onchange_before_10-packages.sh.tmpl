@@ -9,10 +9,9 @@
 # and the script asks (default: no) before removing those orphans. It only ever
 # offers packages one of its meta-packages used to depend on.
 #
-# Re-runs when the package list, GPU settings, installed kernels, or [multilib]
-# change. Machine state that should trigger a re-run (rendered by chezmoi):
+# Re-runs when the package list, GPU settings, or installed kernels change.
+# Machine state that should trigger a re-run (rendered by chezmoi):
 #   kernels:  {{ output "sh" "-c" "cat /usr/lib/modules/*/pkgbase 2>/dev/null | sort -u | tr '\\n' ' '; true" | trim }}
-#   multilib: {{ output "sh" "-c" "grep -c '^\\[multilib\\]' /etc/pacman.conf 2>/dev/null; true" | trim }}
 set -euo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -24,7 +23,11 @@ LOG_FILE="$LOG_DIR/install.log"
 exec > >(tee -a "$LOG_FILE") 2>&1
 echo ":: Starting package installation. Log: $LOG_FILE"
 
-# --- 1. Bootstrap yay-bin from AUR if missing ------------------------------
+# --- 1. Enable [multilib], bootstrap yay-bin from AUR if missing ------------
+# Steam and the 32-bit GPU drivers live in [multilib], which Arch ships
+# commented out. yay -Syu below syncs it.
+grep -q '^\[multilib\]' /etc/pacman.conf ||
+    printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
 # base-devel is also needed to build the meta-packages with makepkg.
 pacman -Q base-devel >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm base-devel
 if ! command -v yay >/dev/null 2>&1; then
@@ -53,21 +56,20 @@ META[{{ $name | quote }}]="{{ get . "packages" | default list | join " " }}"
 {{-   end }}
 {{- end }}
 {{- $gpu_pkgs := list }}
-{{- $gpu_multilib := list }}
 {{- if .hasNvidia }}
 {{-   $gpu_pkgs = concat $gpu_pkgs .gpu.nvidia.packages }}
 {{-   if not .nvidiaOnly }}
 {{-     $gpu_pkgs = concat $gpu_pkgs .gpu.nvidia.hybrid_packages }}
 {{-   end }}
-{{-   $gpu_multilib = concat $gpu_multilib .gpu.nvidia.multilib_packages }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.nvidia.multilib_packages }}
 {{- end }}
 {{- if .hasAmd }}
 {{-   $gpu_pkgs = concat $gpu_pkgs .gpu.amd.packages }}
-{{-   $gpu_multilib = concat $gpu_multilib .gpu.amd.multilib_packages }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.amd.multilib_packages }}
 {{- end }}
 {{- if .hasIntel }}
 {{-   $gpu_pkgs = concat $gpu_pkgs .gpu.intel.packages }}
-{{-   $gpu_multilib = concat $gpu_multilib .gpu.intel.multilib_packages }}
+{{-   $gpu_pkgs = concat $gpu_pkgs .gpu.intel.multilib_packages }}
 {{- end }}
 gpu=({{ range ($gpu_pkgs | uniq) }}{{ . | quote }} {{ end }})
 {{- if .hasNvidia }}
@@ -81,12 +83,6 @@ for f in /usr/lib/modules/*/pkgbase; do
     fi
     gpu+=("${base}-headers")
 done
-{{- end }}
-{{- if $gpu_multilib }}
-# 32-bit GPU drivers only if [multilib] is enabled.
-if grep -q '^\[multilib\]' /etc/pacman.conf; then
-    gpu+=({{ range ($gpu_multilib | uniq) }}{{ . | quote }} {{ end }})
-fi
 {{- end }}
 if [ ${#gpu[@]} -gt 0 ]; then META[gpu]="${gpu[*]}"; fi
 
