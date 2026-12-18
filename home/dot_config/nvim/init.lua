@@ -84,16 +84,7 @@ require("lualine").setup({
 -- ============================================================================
 -- Editor plugins
 -- ============================================================================
-require("colorizer").setup({
-  filetypes = { "*" },
-  user_default_options = {
-    names = true,
-    RGB = true,
-    RRGGBB = true,
-    RRGGBBAA = true,
-    mode = "background",
-  },
-})
+require("colorizer").setup({ user_default_options = { RRGGBBAA = true } }) -- the rest are defaults
 
 vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site/pack/core/opt/nvim-treesitter/runtime")
 local ok_ts, ts = pcall(require, "nvim-treesitter")
