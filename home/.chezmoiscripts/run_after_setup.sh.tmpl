@@ -146,12 +146,6 @@ for svc in {{ range .gpu.nvidia.sleep_services }}{{ . | quote }} {{ end }}; do
 done
 {{- end }}
 
-# Older versions wrote NVreg_PreserveVideoMemoryAllocations=1 here; the driver
-# now defaults to it, so remove the leftover file.
-if [ -f /etc/modprobe.d/nvidia-umbriel.conf ]; then
-    sudo rm -f /etc/modprobe.d/nvidia-umbriel.conf || warn "failed to remove /etc/modprobe.d/nvidia-umbriel.conf"
-fi
-
 # --- 5. Login screen: Noctalia Greeter on greetd -----------------------------
 GREETD_CONF=/etc/greetd/config.toml
 GREETER_CMD=/usr/bin/noctalia-greeter-session
