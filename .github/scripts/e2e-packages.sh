@@ -28,14 +28,15 @@ cp -R "$REPO" "/home/$USER_NAME/repo"
 mkdir -p "/home/$USER_NAME/Pictures/wallpapers" && touch "/home/$USER_NAME/Pictures/wallpapers/.keep"
 chown -R "$USER_NAME" "/home/$USER_NAME"
 
-# Stub yay: install the non-flag arguments from the official repos.
+# Stub yay: install the non-flag arguments from the official repos. -y like the
+# real `yay -Syu`, so repos the script just enabled ([multilib]) get synced.
 cat > /usr/local/bin/yay <<'EOF'
 #!/bin/sh
 pkgs=""
 for a in "$@"; do
     case $a in -*|None) ;; *) pkgs="$pkgs $a" ;; esac
 done
-exec sudo pacman -S --needed --noconfirm $pkgs
+exec sudo pacman -Sy --needed --noconfirm $pkgs
 EOF
 chmod +x /usr/local/bin/yay
 
