@@ -154,8 +154,10 @@ fi
 
 # --- 5. Offer to remove packages no module wants anymore --------------------
 ORPHANS=()
+# -tt also counts packages something lists only as optional (e.g. the 32-bit
+# GPU drivers, which steam suggests).
 if [ ${#CANDIDATES[@]} -gt 0 ]; then
-    mapfile -t ORPHANS < <(comm -12 <(printf '%s\n' "${CANDIDATES[@]}") <(pacman -Qdtq 2>/dev/null | sort -u))
+    mapfile -t ORPHANS < <(comm -12 <(printf '%s\n' "${CANDIDATES[@]}") <(pacman -Qdttq 2>/dev/null | sort -u))
 fi
 if [ ${#ORPHANS[@]} -gt 0 ]; then
     echo ":: No longer wanted by any module: ${ORPHANS[*]}"
