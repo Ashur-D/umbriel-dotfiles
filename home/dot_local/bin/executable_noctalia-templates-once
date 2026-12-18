@@ -1,6 +1,6 @@
 #!/bin/bash
 # Started by umbriel's autostart. On its very first run Noctalia can't render
-# community templates (starship, neovim, zed, ...) because they aren't
+# community templates (neovim, zed, ...) because they aren't
 # downloaded yet; it caches them but doesn't re-apply. This waits until every
 # configured community template is cached, applies templates once, syncs the
 # login screen (Noctalia Greeter) to the new palette and wallpaper, and leaves
