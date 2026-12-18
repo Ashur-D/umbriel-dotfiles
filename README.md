@@ -49,6 +49,8 @@ All packages and modules are defined in [`home/.chezmoidata/modules.toml`](home/
 
 Each module is installed as a meta-package (`umbriel-dotfiles-<name>`), so disabling a module or deleting a package from a list uninstalls it on the next `chezmoi apply` (you're asked to confirm first). `pacman -Qg umbriel-dotfiles` shows what's installed.
 
+Packages are installed with `yay -Syu`, so whenever the package lists or your module selection change, the next apply also upgrades the whole system.
+
 ## Good to Know
 
 *   **Networking:** Enables `NetworkManager`.
