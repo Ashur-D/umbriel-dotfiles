@@ -4,7 +4,6 @@
 #   packages           installed by .chezmoiscripts/run_onchange_before_10-packages.sh.tmpl
 #   services           enabled by   .chezmoiscripts/run_after_setup.sh.tmpl    (optional)
 #   user_services      same, but `systemctl --user` units                      (optional)
-#   requires_multilib  abort before installing anything if [multilib] is off   (optional)
 #
 # Modules control packages, services, and optional app configs (e.g. Zed is
 # skipped when `dev` is disabled). Each module is installed as a local
@@ -135,7 +134,6 @@ packages = [
 ]
 
 [modules.gaming]
-requires_multilib = true # steam lives in [multilib]
 packages = [
     "steam",
     "gale",

@@ -24,19 +24,6 @@ LOG_FILE="$LOG_DIR/install.log"
 exec > >(tee -a "$LOG_FILE") 2>&1
 echo ":: Starting package installation. Log: $LOG_FILE"
 
-# --- 0. Preflight: [multilib] is required by some modules -------------------
-{{- $multilib := list }}
-{{- range (concat (list "core") .enabled | uniq) }}
-{{-   if get (index $.modules . | default dict) "requires_multilib" }}{{ $multilib = append $multilib . }}{{ end }}
-{{- end }}
-{{- if $multilib }}
-if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
-    warn "The [multilib] repo is required by: {{ join ", " $multilib }}."
-    warn "Enable [multilib] in /etc/pacman.conf, run 'sudo pacman -Sy', then 'chezmoi apply' again."
-    exit 1
-fi
-{{- end }}
-
 # --- 1. Bootstrap yay-bin from AUR if missing ------------------------------
 # base-devel is also needed to build the meta-packages with makepkg.
 pacman -Q base-devel >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm base-devel
