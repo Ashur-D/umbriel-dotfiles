@@ -2,7 +2,6 @@
 autostart = [
   "noctalia",
   # Absolute path: ~/.local/bin isn't on PATH when started from a display manager.
-  {{ printf "%s/.local/bin/noctalia-templates-once" .chezmoi.homeDir | quote }}, # first-login fix for community templates
   {{ printf "%s/.local/bin/noctalia-greeter-first-sync" .chezmoi.homeDir | quote }}, # first login-screen sync
 ]
 mod_key = "Alt"
