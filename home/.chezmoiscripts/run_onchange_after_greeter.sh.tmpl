@@ -33,7 +33,7 @@ if [ -f /usr/lib/security/pam_oo7.so ] && [ -f "$PAM_GREETD" ] && ! grep -q pam_
 fi
 
 # Auto-sync only fires on changes, so sync once now if Noctalia is running
-# (fresh installs get their first sync from noctalia-templates-once).
+# (fresh installs get their first sync from noctalia-greeter-first-sync).
 if noctalia msg config-get theme.source >/dev/null 2>&1; then
     noctalia msg greeter-sync >/dev/null 2>&1 || echo ":: Greeter sync failed; try Settings → Lock Screen → Sync Now"
 fi

@@ -1,0 +1,18 @@
+#!/bin/bash
+# Started by umbriel's autostart. Syncs the login screen (Noctalia Greeter) to
+# Noctalia's palette and wallpaper once, on the first login after install:
+# [shell.greeter_sync].auto_sync only fires on later changes, not on startup.
+# Leaves a marker so later logins skip it; retries next login if it fails.
+set -u
+
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/umbriel/greeter-first-sync-done"
+[ -e "$marker" ] && exit 0
+command -v noctalia-greeter >/dev/null 2>&1 || exit 0
+
+for _ in $(seq 30); do
+    sleep 2
+    noctalia msg config-get theme.source >/dev/null 2>&1 || continue # not up yet
+    sleep 2 # let the startup palette settle
+    noctalia msg greeter-sync >/dev/null 2>&1 && mkdir -p "${marker%/*}" && touch "$marker"
+    exit 0
+done
