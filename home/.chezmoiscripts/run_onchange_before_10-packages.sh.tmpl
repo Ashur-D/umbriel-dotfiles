@@ -114,6 +114,7 @@ yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake 
 echo ":: Building meta-packages..."
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
+declare -A pids=()
 for name in "${!META[@]}"; do
     dir="$build/$name"
     mkdir -p "$dir"
@@ -130,9 +131,19 @@ depends=($deps)
 options=(!debug !strip)
 package() { :; }
 PKGBUILD
+    # In parallel, because makepkg takes about a second even for an empty package.
     # Pin PKGEXT and skip signing so a custom makepkg.conf can't break this.
-    (cd "$dir" && PKGDEST="$build/out" PKGEXT=.pkg.tar.zst makepkg -f --nodeps --nosign >/dev/null)
+    (cd "$dir" && PKGDEST="$build/out" PKGEXT=.pkg.tar.zst makepkg -f --nodeps --nosign >/dev/null) &
+    pids[$name]=$!
 done
+failed=()
+for name in "${!pids[@]}"; do
+    wait "${pids[$name]}" || failed+=("$name")
+done
+if [ ${#failed[@]} -gt 0 ]; then
+    warn "Could not build the meta-package for: ${failed[*]}"
+    exit 1
+fi
 sudo pacman -U --noconfirm "$build"/out/*.pkg.tar.zst
 rm -rf "$build"
 trap - EXIT
