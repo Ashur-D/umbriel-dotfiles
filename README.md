@@ -27,6 +27,8 @@
 
 ## Quick Start
 
+When installing Arch with `archinstall`, set the network configuration to **Use Network Manager**. The other options enable `systemd-networkd`, which would run alongside NetworkManager and can hold up boot for 2 minutes.
+
 On a fresh Arch install (as your regular user, not root):
 
 ```bash
