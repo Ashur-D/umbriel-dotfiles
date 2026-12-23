@@ -20,7 +20,7 @@ for name, module in data["modules"].items():
     for pkg in module.get("packages", []):
         wanted.setdefault(pkg, f"modules.{name}")
 for vendor, gpu in data["gpu"].items():
-    for key in ("packages", "hybrid_packages", "multilib_packages"):
+    for key in ("packages", "dkms_packages", "hybrid_packages", "multilib_packages"):
         for pkg in gpu.get(key, []):
             wanted.setdefault(pkg, f"gpu.{vendor}")
 

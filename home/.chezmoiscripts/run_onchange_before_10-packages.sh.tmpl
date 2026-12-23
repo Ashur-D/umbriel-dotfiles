@@ -80,16 +80,23 @@ META[{{ $name | quote }}]="{{ get . "packages" | default list | join " " }}"
 {{- end }}
 gpu=({{ range ($gpu_pkgs | uniq) }}{{ . | quote }} {{ end }})
 {{- if .hasNvidia }}
-# Headers for every installed kernel (linux, linux-lts, linux-zen, ...),
-# skipping kernels that already use a prebuilt *-nvidia(-open) package (e.g. linux-cachyos-eac).
+# Ready-made drivers if every installed kernel has one in the repos (linux,
+# linux-lts, CachyOS kernels). Otherwise (linux-zen, linux-hardened) the DKMS one,
+# which compiles itself for each kernel. They conflict, so it can't be a mix.
+driver=() headers=() dkms=
 for f in /usr/lib/modules/*/pkgbase; do
     [ -f "$f" ] || continue
     base="$(<"$f")"
-    if pacman -Q "${base}-nvidia-open" >/dev/null 2>&1 || pacman -Q "${base}-nvidia" >/dev/null 2>&1; then
-        continue
-    fi
-    gpu+=("${base}-headers")
+    # The anti-cheat kernel only loads its own driver, installed by hand (see README).
+    [[ $base == *-eac ]] && continue
+    headers+=("$base-headers")
+    for p in "nvidia-open${base#linux}" "$base-nvidia-open"; do
+        if pacman -Si "$p" >/dev/null 2>&1; then driver+=("$p"); continue 2; fi
+    done
+    dkms=1
 done
+if [ -n "$dkms" ]; then driver=({{ range .gpu.nvidia.dkms_packages }}{{ . | quote }} {{ end }}"${headers[@]}"); fi
+gpu+=("${driver[@]}")
 {{- end }}
 if [ ${#gpu[@]} -gt 0 ]; then META[gpu]="${gpu[*]}"; fi
 
@@ -108,6 +115,20 @@ if [ ${#OLD_METAS[@]} -gt 0 ]; then
 fi
 
 # --- 3. Install packages, then the meta-packages that own them --------------
+{{- if .hasNvidia }}
+# If the kernels now need the other kind of NVIDIA driver, swap it here, because
+# pacman won't do it unasked. Upgrade first, so that the automatic yes to replacing
+# a conflicting package (--ask 4) only covers the driver. The swap is a single
+# transaction: if it fails, the old driver stays. --assume-installed is for the old
+# meta-package, which wants the old driver until it's rebuilt below.
+if [ -n "$dkms" ]; then other='(^|-)nvidia-open(-lts)?$'; else other='^nvidia-open-dkms$'; fi
+mapfile -t old < <(pacman -Qq | grep -E "$other")
+if [ ${#old[@]} -gt 0 ]; then
+    echo ":: Switching the NVIDIA driver from ${old[*]} to ${driver[*]}"
+    sudo pacman -Syu --noconfirm
+    sudo pacman -S --needed --noconfirm --ask 4 "${old[@]/#/--assume-installed=}" "${driver[@]}"
+fi
+{{- end }}
 echo ":: Installing packages..."
 yay -Syu --needed --noconfirm --answerdiff None --answerclean None --removemake --mflags="--nocheck" "${PKGS[@]}"
 

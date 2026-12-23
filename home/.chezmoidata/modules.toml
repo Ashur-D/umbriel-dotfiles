@@ -82,9 +82,13 @@ user_services = [
 # Added automatically based on GPUs detected at `chezmoi init`.
 [gpu.nvidia]
 packages = [
-    "nvidia-open-dkms",
     "nvidia-utils",
     "libva-nvidia-driver",
+]
+# The driver itself is chosen by the packages script: a ready-made one per kernel
+# (nvidia-open, nvidia-open-lts, ...), or this if an installed kernel has none.
+dkms_packages = [
+    "nvidia-open-dkms",
 ]
 hybrid_packages = [
     "nvidia-prime",

@@ -9,6 +9,7 @@
 #      the packages
 #   3. re-enabling it brings the meta-package back
 #   4. disabling it and answering "y" uninstalls the packages
+#   5. the NVIDIA driver matches the installed kernels, and changes with them
 # A module with only services (no packages) and PKGEXT='.pkg.tar' in the
 # user's makepkg.conf are included on purpose: both used to break the script.
 set -euo pipefail
@@ -40,9 +41,9 @@ exec sudo pacman -Sy --needed --noconfirm $pkgs
 EOF
 chmod +x /usr/local/bin/yay
 
-render() { # $1 = JSON list of enabled modules
+render() { # $1 = JSON list of enabled modules, $2 = hasNvidia
     local data
-    data=$(printf '{"modules": {"core": {"packages": ["tree", "jq", "xdg-user-dirs"]}, "extra": {"packages": ["bc", "nano"]}, "svc": {"services": ["x.service"]}}, "enabled": %s, "hasNvidia": false, "hasAmd": false, "hasIntel": false}' "$1")
+    data=$(printf '{"modules": {"core": {"packages": ["tree", "jq", "xdg-user-dirs"]}, "extra": {"packages": ["bc", "nano"]}, "svc": {"services": ["x.service"]}}, "enabled": %s, "hasNvidia": %s, "nvidiaOnly": true, "hasAmd": false, "hasIntel": false}' "$1" "${2:-false}")
     su "$USER_NAME" -c "cd ~/repo && chezmoi execute-template --source home --override-data '$data' \
         < home/.chezmoiscripts/run_onchange_before_10-packages.sh.tmpl > /tmp/run.sh"
 }
@@ -87,5 +88,108 @@ render '[]'; run_answer y
 echo "::endgroup::"
 check "installed" "$(installed)" "tree jq"
 check "metas"     "$(metas)"     "umbriel-dotfiles-core"
+
+# Stand-ins for the kernels and drivers (the real ones are huge), in a local repo
+# that comes first. The drivers copy the real depends, provides and conflicts.
+FAKE=/srv/fake
+fake() { # name version [.PKGINFO lines...]
+    local d; d=$(mktemp -d)
+    mkdir -p "$FAKE" "$d/usr/lib/modules/$1"
+    printf '%s\n' "pkgname = $1" "pkgver = $2" "arch = any" "size = 0" "${@:3}" > "$d/.PKGINFO"
+    case $1 in linux*-headers | *nvidia* | lib*) ;; *) echo "$1" > "$d/usr/lib/modules/$1/pkgbase" ;; esac
+    (cd "$d" && bsdtar -cf "$FAKE/$1.pkg.tar" .PKGINFO usr)
+}
+real() { bsdtar -xOf /var/lib/pacman/sync/extra.db "$1-[0-9]*/desc"; }
+version() { real "$1" | sed -n '/^%VERSION%$/{n;p}'; }
+relations() {
+    real "$1" | awk 'BEGIN { k["%DEPENDS%"] = "depend"; k["%PROVIDES%"] = "provides"; k["%CONFLICTS%"] = "conflict" }
+        /^%/ { key = k[$0]; next } NF && key { print key " = " $0 }'
+}
+for p in linux linux-lts linux-zen; do fake "$p" 1-1; fake "$p-headers" 1-1; done
+for p in libglvnd libva-nvidia-driver lib32-nvidia-utils; do fake "$p" 1-1; done
+fake nvidia-utils "$(version nvidia-utils)"
+for p in nvidia-open nvidia-open-lts nvidia-open-dkms; do
+    mapfile -t rel < <(relations "$p")
+    fake "$p" "$(version "$p")" "${rel[@]}"
+done
+fake linux-cachyos-eac 1-1
+fake linux-cachyos-eac-nvidia-open 1-1 "depend = linux-cachyos-eac=1-1" "provides = NVIDIA-MODULE"
+publish() { # also drops cached copies, since a new version keeps its file name
+    rm -f /var/cache/pacman/pkg/*.pkg.tar
+    repo-add -q "$FAKE/fake.db.tar.gz" "$FAKE"/*.pkg.tar
+    pacman -Sy >/dev/null
+}
+sed -i "/^\[core\]/i [fake]\nSigLevel = Never\nServer = file://$FAKE\n" /etc/pacman.conf
+publish
+
+by_hand() { pacman "$@" --noconfirm >/dev/null && echo ok || echo failed; }
+drivers() { pacman -Qq | grep -E 'nvidia-open|^linux.*-headers$' | grep -v '^linux-api' | words; }
+# Prints the script's exit code; its output goes to the log group.
+nvidia_run() { render '[]' true; if run_noninteractive >&2; then echo 0; else echo $?; fi; }
+
+echo "::group::5a. default kernel, with the driver archinstall picks for it"
+by_hand -S linux nvidia-open
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"        "0"
+check "driver"    "$(drivers)" "nvidia-open"
+
+echo "::group::5b. add linux-zen, which has no ready-made driver"
+by_hand -S linux-zen
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"        "0"
+check "driver"    "$(drivers)" "linux-headers linux-zen-headers nvidia-open-dkms"
+
+echo "::group::5c. remove linux-zen, but the new driver fails to download"
+by_hand -R linux-zen
+rm -f /var/cache/pacman/pkg/nvidia-open.pkg.tar
+mv "$FAKE/nvidia-open.pkg.tar" /tmp
+rc=$(nvidia_run)
+mv /tmp/nvidia-open.pkg.tar "$FAKE"
+echo "::endgroup::"
+check "exit code"        "$rc"        "1"
+check "old driver stays" "$(drivers)" "linux-headers linux-zen-headers nvidia-open-dkms"
+
+echo "::group::5d. try again, and answer y"
+render '[]' true
+if run_answer y; then rc=0; else rc=$?; fi
+echo "::endgroup::"
+check "exit code" "$rc"        "0"
+check "driver"    "$(drivers)" "nvidia-open"
+
+echo "::group::5e. fresh linux-lts, with the driver archinstall picks for it"
+drivers | xargs pacman -Rdd --noconfirm umbriel-dotfiles-gpu linux >/dev/null
+by_hand -S linux-lts linux-lts-headers nvidia-open-dkms
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"        "0"
+check "driver"    "$(drivers)" "linux-lts-headers nvidia-open-lts"
+
+echo "::group::5f. fresh default kernel, no driver yet"
+drivers | xargs pacman -Rdd --noconfirm umbriel-dotfiles-gpu linux-lts >/dev/null
+by_hand -S linux
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"        "0"
+check "driver"    "$(drivers)" "nvidia-open"
+
+echo "::group::5g. add the anti-cheat kernel and its driver by hand (README), then remove them"
+eac=(linux-cachyos-eac linux-cachyos-eac-nvidia-open)
+by_hand -S "${eac[@]}"
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"                        "0"
+check "driver"    "$(drivers)"                 "linux-cachyos-eac-nvidia-open nvidia-open"
+check "removal"   "$(by_hand -R "${eac[@]}")"  "ok"
+
+echo "::group::5h. swapping the driver must not remove anything else unasked"
+fake libfoo 1-1; fake libbar 1-1; publish
+by_hand -S libfoo libbar linux-zen
+fake libfoo 2-1 "conflict = libbar"; publish
+rc=$(nvidia_run)
+echo "::endgroup::"
+check "exit code" "$rc"                                 "1"
+check "kept"      "$(pacman -Qq libbar 2>/dev/null)"    "libbar"
 
 exit "$fail"

@@ -56,7 +56,7 @@ Packages are installed with `yay -Syu`, so whenever the package lists or your mo
 ## Good to Know
 
 *   **Networking:** Enables `NetworkManager`.
-*   **GPUs:** Auto-detects NVIDIA (open drivers for GTX 16 / RTX 20+, with headers for every installed kernel, `nvidia-prime` on hybrid laptops, and Wayland suspend/resume set up), AMD, and Intel.
+*   **GPUs:** Auto-detects NVIDIA (open drivers for GTX 16 / RTX 20+, matched to your installed kernels, `nvidia-prime` on hybrid laptops, and Wayland suspend/resume set up), AMD, and Intel. With NVIDIA, run `chezmoi apply` after installing another kernel and before rebooting into it, so it gets a driver.
 *   **Login:** Sets up the [Noctalia Greeter](https://github.com/noctalia-dev/noctalia-greeter) on `greetd`, active from the next reboot. It won't replace a display manager you already use (it warns instead).
 *   **Wallpapers:** Cloned once on first install from [Ashur-D/wallpapers](https://github.com/Ashur-D/wallpapers) into `~/Pictures/wallpapers` if the folder is empty.
 
@@ -112,7 +112,7 @@ Exact package lists live in [`modules.toml`](home/.chezmoidata/modules.toml).
    sudo pacman -S cachyos-gaming-meta cachyos-rate-mirrors scx-scheds
    ```
 
-   **Fortnite / EAC v2** *(requires UEFI + Secure Boot + TPM 2.0)*:
+   **Fortnite / EAC v2** *(requires UEFI + Secure Boot + TPM 2.0; with NVIDIA, your normal kernel must be `linux`, `linux-lts` or a CachyOS one, not `linux-zen`)*:
    ```bash
    sudo pacman -S linux-cachyos-eac linux-cachyos-eac-nvidia-open cachyos-eac-signing-key sbctl tpm2-tools
    sudo eac-setup
