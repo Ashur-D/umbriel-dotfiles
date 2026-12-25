@@ -119,3 +119,17 @@ Exact package lists live in [`modules.toml`](home/.chezmoidata/modules.toml).
    ```
 
 </details>
+
+## Reminder: Disable the Old Realtek Wi-Fi
+
+On a fresh install, block the onboard Realtek RTL8821CE wifi driver (`rtw88_8821ce`) so only the Intel AX210 is used. The BIOS (Gigabyte B560 DS3H AC) has no setting to turn off that M.2 wifi card, so the only other option is physically removing it.
+
+```bash
+sudo tee /etc/modprobe.d/blacklist-rtl8821ce.conf <<'CONF'
+# Old RTL8821CE wifi card, replaced by Intel AX210
+blacklist rtw88_8821ce
+install rtw88_8821ce /bin/false
+CONF
+```
+
+Reboot (or run `sudo modprobe -r rtw88_8821ce`) to apply.
