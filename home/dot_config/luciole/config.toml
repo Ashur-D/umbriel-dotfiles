@@ -20,6 +20,11 @@ show_sidebar_button = false
 show_sort_button = false
 show_view_switch = false
 
+# Sizes in pixels.
+sidebar_width = 160
+preview_width = 269
+name_column_width = 568
+
 # Luciole's defaults; uncomment to change.
 # directories_first = true
 # group_by = "none"
@@ -31,10 +36,6 @@ show_view_switch = false
 # sort_descending = false
 # view_mode = "list"
 
-# Sizes in pixels (name_column_width = 0 means automatic).
-# sidebar_width = 200
-# preview_width = 360
-# name_column_width = 314
 # type_column_width = 152
 # size_column_width = 118
 # modified_column_width = 156
