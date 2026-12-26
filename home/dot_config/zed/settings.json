@@ -53,6 +53,7 @@
 
   // --- fonts ---
   "buffer_font_family": "Maple Mono",
+  "agent_buffer_font_family": "Maple Mono",
   "ui_font_family": "Maple Mono",
 
   // --- UI Elements ---
@@ -88,6 +89,7 @@
     "button": false
   },
   "git_panel": {
+    "tree_view": true,
     "button": true
   },
   "outline_panel": {
