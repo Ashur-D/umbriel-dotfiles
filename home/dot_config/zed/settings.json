@@ -40,13 +40,6 @@
     "xml": true,
     // Themes & icons
     "colored-zed-icons-theme": true,
-    "catppuccin-blur": false,
-    "one-dark-pro": false,
-    "nightfox": false,
-    "everforest": false,
-    "claude-code-inspired-dark": false,
-    "neon-comfy-soft-themes": false,
-    "vesper-blur": false,
     // Language servers & tools
     "basher": true,
     "live-server": true,

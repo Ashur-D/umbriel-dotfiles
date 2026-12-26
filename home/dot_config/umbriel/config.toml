@@ -1,12 +1,5 @@
-# Umbriel default config
-# Copy this file to ~/.config/umbriel/config.toml to customize it.
-# Changes apply on save. See docs/user/ for the full reference.
-#
-# [include] merges extra files into this one. Included files are parsed first,
-# in list order (later files override earlier ones), then everything in this
-# file overrides all of them. That is why Noctalia's dynamic theming can render
-# its palette into a separate noctalia.toml and still let you override the
-# generated colors here.
+# Included files are parsed first, in list order (later ones win), then this file
+# overrides them all. noctalia.toml holds the palette Noctalia generates.
 
 [include]
 files = [
