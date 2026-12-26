@@ -20,8 +20,14 @@ blur = true
 
 # Compositor opacity for apps without native transparency
 [[window_rule]]
-match.app_id = ['^discord$', '^com\.t3tools\.T3Code$', '^winc$']
+match.app_id = ['^discord$', '^winc$']
 opacity = 0.9
+
+# T3 Code can't make only its background transparent, so fade the whole window
+# more to let the live blur through (made for its Live Glass theme).
+[[window_rule]]
+match.app_id = '^com\.t3tools\.T3Code$'
+opacity = 0.78
 
 # Noctalia shell surfaces
 [[layer_rule]]
