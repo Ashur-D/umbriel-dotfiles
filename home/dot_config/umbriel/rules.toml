@@ -10,7 +10,6 @@
 [[window_rule]]
 match.app_id = [
     '^kitty$',
-    '^dev\.zed\.Zed$',
     '^winc$',
     'luciole',
     '^discord$',
@@ -73,7 +72,6 @@ default_floating_size_px = { width = 460, height = 800 }
 match.app_id = [
     '^dev\.noctalia\.Noctalia$',
     'luciole',
-    '^dev\.zed\.Zed$',
     '^winc$',
     '^com\.t3tools\.T3Code$',
     '^kitty$'
@@ -90,5 +88,5 @@ match.app_id = ['luciole', '^kitty$']
 default_floating_size = { width = 0.70, height = 0.75 }
 
 [[window_rule]]
-match.app_id = ['^dev\.zed\.Zed$', '^winc$', '^com\.t3tools\.T3Code$']
+match.app_id = ['^winc$', '^com\.t3tools\.T3Code$']
 default_floating_size = { width = 0.95, height = 0.95 }

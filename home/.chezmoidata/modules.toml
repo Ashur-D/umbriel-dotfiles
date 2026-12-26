@@ -5,7 +5,7 @@
 #   services           enabled by   .chezmoiscripts/run_after_setup.sh.tmpl    (optional)
 #   user_services      same, but `systemctl --user` units                      (optional)
 #
-# Modules control packages, services, and optional app configs (e.g. Zed is
+# Modules control packages, services, and optional app configs (e.g. Winc is
 # skipped when `dev` is disabled). Each module is installed as a local
 # meta-package `umbriel-dotfiles-<name>` that depends on its packages, so
 # deselecting a module (or deleting a package from a list) removes it from the
@@ -146,7 +146,6 @@ packages = [
 
 [modules.dev]
 packages = [
-    "zed",
     "winc",
     "lazygit",
     "git",

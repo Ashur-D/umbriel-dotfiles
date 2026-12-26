@@ -1,6 +1,5 @@
 # Optional module configs (skipped when the module is not enabled)
 {{- if not (has "dev" .enabled) }}
-.config/zed/**
 .config/winc/**
 {{- end }}
 {{- if not (has "rice" .enabled) }}
