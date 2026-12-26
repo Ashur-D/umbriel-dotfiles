@@ -1,24 +1,28 @@
 {
   "editor": {
     "font": "Maple Mono",
-    "size": 11,
+    "fontLigatures": false,
     "restoreFolder": false,
-    "startupView": "newFile",
     "openFolderInNewWindow": true,
     "openFilesInNewWindow": true,
+    "stickyScroll": true,
     "wordWrap": true,
     "minimap": false,
     "colorDecorators": true,
     "bracketPairColorization": true,
     "bracketPairGuides": true,
+    "smoothCaretMovement": "gliding",
     "outline": false,
+    "lineNumbers": true,
     "statusBar": false
   },
   "ui": {
     "font": "Maple Mono",
-    "size": 16,
     "zoom": 125,
-    "fontWeight": 300
+    "titleBarStyle": "custom"
+  },
+  "tree": {
+    "showDetails": false
   },
   "markdown": {
     "font": "Maple Mono",
