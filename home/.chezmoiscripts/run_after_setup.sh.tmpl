@@ -8,6 +8,7 @@
 #   4. Enables NVIDIA suspend/resume services when NVIDIA is enabled.
 #   5. Makes the Noctalia Greeter greetd's login screen, active from next boot
 #      (its settings: run_onchange_after_greeter.sh).
+#   6. Downloads the wallpapers if ~/Pictures/wallpapers is empty.
 set -uo pipefail
 
 warn() { echo ":: WARNING: $*" >&2; }
@@ -145,6 +146,21 @@ if [ -f "$HOME/.bash_profile" ] && grep -qF '# Start the compositor on tty1.' "$
     cp -- "$HOME/.bash_profile" "$HOME/.bash_profile.umbriel-bak"
     sed -i '/^# Start the compositor on tty1\./,/^fi$/d' "$HOME/.bash_profile"
     echo ":: Removed the old tty1 autostart from ~/.bash_profile (backup: ~/.bash_profile.umbriel-bak)"
+fi
+
+# --- 6. Wallpapers -----------------------------------------------------------
+# Download fully before unpacking: a dropped connection must leave the folder
+# empty, so that the next apply tries again.
+WALL_DIR="$HOME/Pictures/wallpapers"
+if [ -z "$(ls -A "$WALL_DIR" 2>/dev/null)" ]; then
+    echo ":: Downloading wallpapers..."
+    tmp=$(mktemp)
+    if ! { curl -fsSL -o "$tmp" https://github.com/Ashur-D/wallpapers/archive/refs/heads/main.tar.gz &&
+        mkdir -p "$WALL_DIR" &&
+        tar -xzf "$tmp" --strip-components=2 -C "$WALL_DIR" --wildcards '*/wallpapers/*'; }; then
+        warn "Failed to download wallpapers (will retry on the next 'chezmoi apply')"
+    fi
+    rm -f "$tmp"
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then

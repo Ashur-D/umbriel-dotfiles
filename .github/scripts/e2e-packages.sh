@@ -25,8 +25,6 @@ id "$USER_NAME" >/dev/null 2>&1 || useradd -m "$USER_NAME"
 echo "$USER_NAME ALL=(ALL) NOPASSWD: ALL" > "/etc/sudoers.d/$USER_NAME"
 echo "PKGEXT='.pkg.tar'" > "/home/$USER_NAME/.makepkg.conf"
 cp -R "$REPO" "/home/$USER_NAME/repo"
-# Non-empty wallpaper dir, so the script's last step skips the download.
-mkdir -p "/home/$USER_NAME/Pictures/wallpapers" && touch "/home/$USER_NAME/Pictures/wallpapers/.keep"
 chown -R "$USER_NAME" "/home/$USER_NAME"
 
 # Stub yay: install the non-flag arguments from the official repos. -y like the

@@ -9,6 +9,8 @@
 #   2. a second apply with no changes makes no sudo calls
 #   3. editing greeter.toml re-installs it, without adding the PAM lines twice
 #   4. and the apply after that makes no sudo calls again
+#   5. a wallpaper download that breaks off leaves nothing behind, and the next
+#      apply gets them all, once
 # The packages script is left out (e2e-packages.sh covers it).
 set -euo pipefail
 
@@ -50,12 +52,22 @@ mv /usr/local/bin/noctalia-greeter-session /usr/bin/
 fake noctalia-greeter-apply-appearance 'install -d -m 0750 -o greeter -g greeter /var/lib/noctalia-greeter'
 fake noctalia-greeter 'exit 0'
 fake noctalia 'exit 1' # not running
+# Wallpaper download: the first one breaks off halfway, like a dropped connection.
+mkdir -p /tmp/w/wallpapers-main/wallpapers
+for i in 1 2 3; do head -c 100000 /dev/urandom > "/tmp/w/wallpapers-main/wallpapers/$i.png"; done
+tar -czf /tmp/wallpapers.tgz -C /tmp/w wallpapers-main
+fake curl 'echo x >> /tmp/curl.log
+out=/dev/stdout
+while [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done
+[ "$(wc -l < /tmp/curl.log)" -gt 1 ] || { head -c 150000 /tmp/wallpapers.tgz > "$out"; exit 18; }
+cat /tmp/wallpapers.tgz > "$out"'
 
 apply() {
     : > "$LOG"; chmod 666 "$LOG"
     su "$U" -c "chezmoi --config ~/config.json --config-format json --source ~/repo/home apply --no-tty" </dev/null
 }
 sudo_calls() { grep -c . "$LOG" || true; }
+wallpapers() { find "$H/Pictures/wallpapers" -name '*.png' 2>/dev/null | wc -l; }
 pam_lines() { grep -c pam_oo7.so /etc/pam.d/greetd || true; }
 check() { # name actual expected
     if [ "$2" = "$3" ]; then
@@ -75,12 +87,14 @@ check "greetd enabled" "$(ls /tmp/units | grep greetd)" "greetd.service"
 check "greeter.toml"   "$(sha256sum < /var/lib/noctalia-greeter/greeter.toml)" "$(sha256sum < "$H/.config/noctalia-greeter/greeter.toml")"
 check "owner"          "$(stat -c %U /var/lib/noctalia-greeter/greeter.toml)" "greeter"
 check "pam lines"      "$(pam_lines)" "2"
+check "wallpapers after a broken download" "$(wallpapers)" "0"
 
 echo "::group::2. apply again, nothing changed"
 apply
 cat "$LOG"
 echo "::endgroup::"
 check "sudo calls" "$(sudo_calls)" "0"
+check "wallpapers" "$(wallpapers)" "3"
 
 echo "::group::3. edit greeter.toml"
 echo "# edited" >> "$H/repo/home/dot_config/noctalia-greeter/greeter.toml"
@@ -94,5 +108,6 @@ echo "::group::4. apply again"
 apply
 echo "::endgroup::"
 check "sudo calls" "$(sudo_calls)" "0"
+check "wallpaper downloads" "$(wc -l < /tmp/curl.log)" "2"
 
 exit "$fail"

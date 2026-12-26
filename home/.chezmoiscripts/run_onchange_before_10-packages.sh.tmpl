@@ -208,14 +208,5 @@ if [ ${#ORPHANS[@]} -gt 0 ]; then
     fi
 fi
 
-# --- 6. User directories & wallpapers ---------------------------------------
+# --- 6. User directories ----------------------------------------------------
 xdg-user-dirs-update
-
-WALL_DIR="$HOME/Pictures/wallpapers"
-if [ ! -d "$WALL_DIR" ] || [ -z "$(ls -A "$WALL_DIR" 2>/dev/null)" ]; then
-    echo ":: Downloading wallpapers..."
-    mkdir -p "$WALL_DIR"
-    curl -fsSL "https://github.com/Ashur-D/wallpapers/archive/refs/heads/main.tar.gz" \
-        | tar -xz --strip-components=2 -C "$WALL_DIR" --wildcards '*/wallpapers/*' \
-        || warn "Failed to download wallpapers"
-fi
