@@ -149,6 +149,7 @@ packages = [
     "winc",
     "lazygit",
     "git",
+    "github-cli",
     "openssh",
     "t3code-nightly-bin",
 ]
