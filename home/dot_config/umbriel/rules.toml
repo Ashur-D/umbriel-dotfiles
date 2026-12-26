@@ -11,6 +11,7 @@
 match.app_id = [
     '^kitty$',
     '^dev\.zed\.Zed$',
+    '^winc$',
     'luciole',
     '^discord$',
     '^com\.t3tools\.T3Code$',
@@ -20,7 +21,7 @@ blur = true
 
 # Compositor opacity for apps without native transparency
 [[window_rule]]
-match.app_id = ['^discord$', '^com\.t3tools\.T3Code$']
+match.app_id = ['^discord$', '^com\.t3tools\.T3Code$', '^winc$']
 opacity = 0.9
 
 # Noctalia shell surfaces
@@ -73,6 +74,7 @@ match.app_id = [
     '^dev\.noctalia\.Noctalia$',
     'luciole',
     '^dev\.zed\.Zed$',
+    '^winc$',
     '^com\.t3tools\.T3Code$',
     '^kitty$'
 ]
@@ -88,5 +90,5 @@ match.app_id = ['luciole', '^kitty$']
 default_floating_size = { width = 0.70, height = 0.75 }
 
 [[window_rule]]
-match.app_id = ['^dev\.zed\.Zed$', '^com\.t3tools\.T3Code$']
+match.app_id = ['^dev\.zed\.Zed$', '^winc$', '^com\.t3tools\.T3Code$']
 default_floating_size = { width = 0.95, height = 0.95 }

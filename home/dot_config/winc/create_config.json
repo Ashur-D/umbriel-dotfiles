@@ -1,0 +1,46 @@
+{
+  "editor": {
+    "font": "Maple Mono",
+    "size": 11,
+    "restoreFolder": false,
+    "startupView": "newFile",
+    "openFolderInNewWindow": true,
+    "openFilesInNewWindow": true,
+    "wordWrap": true,
+    "minimap": false,
+    "colorDecorators": true,
+    "bracketPairColorization": true,
+    "bracketPairGuides": true,
+    "outline": false,
+    "statusBar": false
+  },
+  "ui": {
+    "font": "Maple Mono",
+    "size": 16,
+    "zoom": 125,
+    "fontWeight": 300
+  },
+  "markdown": {
+    "font": "Maple Mono",
+    "textWidth": "wide"
+  },
+  "terminal": {
+    "enabled": false,
+    "font": "Maple Mono"
+  },
+  "git": {
+    "enabled": true
+  },
+  "remote": {
+    "enabled": false
+  },
+  "lsp": {
+    "enabled": true
+  },
+  "plugins": {
+    "enabled": false
+  },
+  "theme": "dark",
+  "lightTheme": "noctalia-light",
+  "darkTheme": "noctalia-dark"
+}

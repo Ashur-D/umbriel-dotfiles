@@ -147,6 +147,7 @@ packages = [
 [modules.dev]
 packages = [
     "zed",
+    "winc",
     "lazygit",
     "git",
     "openssh",

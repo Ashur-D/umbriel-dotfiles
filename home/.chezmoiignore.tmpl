@@ -1,6 +1,7 @@
 # Optional module configs (skipped when the module is not enabled)
 {{- if not (has "dev" .enabled) }}
 .config/zed/**
+.config/winc/**
 {{- end }}
 {{- if not (has "rice" .enabled) }}
 .config/fastfetch/**
@@ -14,6 +15,7 @@
 .config/gtk-4.0/noctalia.css
 .config/luciole/colors.toml
 .config/nvim/lua/matugen*
+.config/winc/themes/**
 
 # Backups
 **/*.bak

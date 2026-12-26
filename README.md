@@ -21,7 +21,7 @@
 | :--- | :--- |
 | **Compositor & Shell** | [Umbriel](https://docs.noctalia.dev/umbriel/), [Noctalia](https://noctalia.dev/) |
 | **Terminal, Prompt & Files** | Kitty, Starship, Luciole |
-| **Editors** | Neovim, Zed *(dev module)* |
+| **Editors** | Neovim, Zed and Winc *(dev module)* |
 | **Audio & Networking** | PipeWire, WirePlumber, NetworkManager |
 | **Theme & Fonts** | `adw-gtk-theme`, Bibata cursor, Maple Mono, Noto |
 
@@ -73,7 +73,7 @@ Exact package lists live in [`modules.toml`](home/.chezmoidata/modules.toml).
 | **GPU** *(auto-detected)* | NVIDIA, AMD and/or Intel drivers, plus 32-bit libraries (`[multilib]` is enabled automatically) |
 | **`desktop`** | Browser, chat, notes, media players |
 | **`gaming`** | Steam and game launchers |
-| **`dev`** | Zed, git tooling, SSH |
+| **`dev`** | Zed, Winc, git tooling, SSH |
 | **`cli`** | Modern replacements for `ls`, `cd`, `find`, `grep`, plus a file manager |
 | **`system`** | Monitoring, service and GPU control tools |
 | **`rice`** | fastfetch and terminal eye candy |
