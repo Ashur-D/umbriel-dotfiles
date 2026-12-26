@@ -43,15 +43,18 @@ order = [ "main" ]
 [control_center]
 show_shortcut_labels = false
 
+    [control_center.media]
+    show_visualizer = false
+
 [lockscreen_widgets]
 enabled = true
 widget_order = [ {{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}, "lockscreen-widget-0000000000000001", "lockscreen-widget-0000000000000002" ]
 
     [lockscreen_widgets.widget.{{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}]
     box_height = 70.0
-    box_width = 400.0
+    box_width = 432.0
     cx = 960.0
-    cy = 799.0
+    cy = 860.0
     output = {{ .primaryOutput | quote }}
     placement_height = 1080.0
     placement_width = 1920.0
@@ -60,10 +63,10 @@ widget_order = [ {{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}, 
 
         [lockscreen_widgets.widget.{{ printf "lockscreen-login-box@%s" .primaryOutput | quote }}.settings]
         background_color = "primary"
-        background_opacity = 0.33
+        background_opacity = 0.0
         background_radius = 32.0
         center_password_text = true
-        input_opacity = 0.93
+        input_opacity = 0.73
         input_radius = 32.0
         layout = "compact"
         show_caps_lock = false
