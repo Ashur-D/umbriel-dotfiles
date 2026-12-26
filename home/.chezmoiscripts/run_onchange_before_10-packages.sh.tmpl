@@ -25,9 +25,11 @@ echo ":: Starting package installation. Log: $LOG_FILE"
 
 # --- 1. Enable [multilib], bootstrap yay-bin from AUR if missing ------------
 # Steam and the 32-bit GPU drivers live in [multilib], which Arch ships
-# commented out. yay -Syu below syncs it.
+# commented out. pacman refuses to install anything while an enabled repo has no
+# database, so download it now (-Syu, because -Sy alone risks a partial upgrade).
 grep -q '^\[multilib\]' /etc/pacman.conf ||
     printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | sudo tee -a /etc/pacman.conf >/dev/null
+[ -f /var/lib/pacman/sync/multilib.db ] || sudo pacman -Syu --noconfirm
 # The packages below build before chezmoi writes any files, so put the
 # makepkg settings in place now (skips *-debug packages).
 MAKEPKG_USER="${XDG_CONFIG_HOME:-$HOME/.config}/pacman/makepkg.conf"

@@ -20,7 +20,9 @@ REPO="${1:-$PWD}"
 USER_NAME=e2e
 fail=0
 
-pacman -Syu --noconfirm --needed chezmoi base-devel sudo util-linux >/dev/null
+# No base-devel here: the script has to install it itself, right after enabling
+# [multilib], which used to fail because that repo had no database yet.
+pacman -Syu --noconfirm --needed chezmoi sudo util-linux >/dev/null
 id "$USER_NAME" >/dev/null 2>&1 || useradd -m "$USER_NAME"
 echo "$USER_NAME ALL=(ALL) NOPASSWD: ALL" > "/etc/sudoers.d/$USER_NAME"
 echo "PKGEXT='.pkg.tar'" > "/home/$USER_NAME/.makepkg.conf"
